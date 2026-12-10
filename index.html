@@ -941,6 +941,20 @@ function evTip(ev) {
        + `<div class="tt-s">${esc(range)}${loc}${est}${desc}</div>`;
 }
 
+// Date labels for a time axis: short "Jun 28" form, thinned so neighbours never
+// collide (the last date always shows; full dates stay in the dot hovers).
+const _MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function shortDate(dt) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(dt || '');
+  return m ? `${_MON[+m[2]-1]} ${+m[3]}` : (dt || '');
+}
+function dateAxisLabels(dates, xFn, yPos, minGap = 42) {
+  const keep = [];
+  for (let i = dates.length - 1; i >= 0; i--)          // walk back from the latest
+    if (!keep.length || xFn(keep[keep.length-1]) - xFn(i) >= minGap) keep.push(i);
+  return keep.map(i => `<text class="axlab" x="${xFn(i)}" y="${yPos}" text-anchor="middle"><title>${esc(dates[i])}</title>${esc(shortDate(dates[i]))}</text>`).join('');
+}
+
 // Build the marker layer. `lines`+`ticks` draw UNDER the data (crisp dots stay on
 // top); `labels`+ invisible hit-rects draw OVER (legible + hoverable). Labels
 // stagger across two rows to reduce collisions; full detail is always on hover.
@@ -1067,7 +1081,7 @@ function momentumSection(d, year) {
       lines += `<line x1="${L+iw}" y1="${l.trueY.toFixed(1)}" x2="${L+iw+7}" y2="${l.y.toFixed(1)}" stroke="var(--line)" stroke-width="1" opacity=".55"/>`;
     lines += `<text x="${L+iw+9}" y="${(l.y+3).toFixed(1)}" class="${l.dir}" style="font-size:10.5px">${esc(l.name)}</text>`;
   });
-  const xlabs = dates.map((dt, i) => `<text class="axlab" x="${x(i)}" y="${T+ih+16}" text-anchor="middle">${esc(dt)}</text>`).join('');
+  const xlabs = dateAxisLabels(dates, x, T+ih+16);
   const evl = eventLayer(events, dates, x, T, T + ih);   // B-31 markers
   const ycap = `<text class="axlab" x="12" y="${(T + ih/2).toFixed(1)}" transform="rotate(-90 12 ${(T + ih/2).toFixed(1)})" text-anchor="middle">consensus rank · 1 = best</text>`;
   const legend = `<div class="legend" style="margin-top:8px">
@@ -1270,21 +1284,27 @@ function playerTimeChart(d, year) {
   const EVLANE = events.length ? 28 : 0;          // top lane for B-31 event flags
   const W = 560, H = 240 + EVLANE, L = 40, R = 16, T = 14 + EVLANE, B = 28;
   const iw = W - L - R, ih = H - T - B;            // ih unchanged (plot keeps its size)
-  const rs = []; s.forEach(pt => { rs.push(pt.rank_high, pt.rank_low, pt.consensus_rank); });
+  // Dates below the coverage floor carry null stats: keep them on the x-axis
+  // (the timeline is the class's) but draw nothing for them.
+  const ok = s.map((pt, i) => i).filter(i => s[i].consensus_rank != null);
+  const rs = []; ok.forEach(i => { const pt = s[i]; rs.push(pt.consensus_rank);
+    if (pt.rank_high != null) rs.push(pt.rank_high); if (pt.rank_low != null) rs.push(pt.rank_low); });
+  if (!rs.length) rs.push(1);
   let rmin = Math.max(1, Math.floor(Math.min(...rs)) - 1), rmax = Math.ceil(Math.max(...rs)) + 1;
-  if (rmax === rmin) rmax = rmin + 1;
+  if (rmax - rmin < 4) rmax = rmin + 4;            // a flat line shouldn't pin to the frame
   const x = (i) => L + (s.length === 1 ? iw/2 : iw * i/(s.length-1));
   const y = (r) => T + ih * (r - rmin)/(rmax - rmin);
-  const top = s.map((pt,i) => `${x(i)},${y(pt.rank_high)}`);
-  const bot = s.map((pt,i) => `${x(i)},${y(pt.rank_low)}`).reverse();
-  const bandPath = `<polygon class="band" points="${top.concat(bot).join(' ')}"/>`;
-  const line = `<polyline class="cline" points="${s.map((pt,i)=>`${x(i)},${y(pt.consensus_rank)}`).join(' ')}"/>`;
+  const hi = (pt) => pt.rank_high ?? pt.consensus_rank, lo = (pt) => pt.rank_low ?? pt.consensus_rank;
+  const top = ok.map(i => `${x(i)},${y(hi(s[i]))}`);
+  const bot = ok.map(i => `${x(i)},${y(lo(s[i]))}`).reverse();
+  const bandPath = ok.length > 1 ? `<polygon class="band" points="${top.concat(bot).join(' ')}"/>` : '';
+  const line = `<polyline class="cline" points="${ok.map(i=>`${x(i)},${y(s[i].consensus_rank)}`).join(' ')}"/>`;
   const grid = [];
   for (let gr = rmin; gr <= rmax; gr += Math.max(1, Math.round((rmax-rmin)/5))) {
     grid.push(`<line class="gridln" x1="${L}" y1="${y(gr)}" x2="${L+iw}" y2="${y(gr)}"/><text class="axlab" x="${L-6}" y="${y(gr)+3}" text-anchor="end">${gr}</text>`);
   }
-  const dots = s.map((pt,i) => `<circle class="cdot" data-i="${i}" cx="${x(i)}" cy="${y(pt.consensus_rank)}" r="4.5"/>`).join('');
-  const xlabs = s.map((pt,i) => `<text class="axlab" x="${x(i)}" y="${T+ih+16}" text-anchor="middle">${esc(pt.as_of_date)}</text>`).join('');
+  const dots = ok.map(i => `<circle class="cdot" data-i="${i}" cx="${x(i)}" cy="${y(s[i].consensus_rank)}" r="4.5"/>`).join('');
+  const xlabs = dateAxisLabels(s.map(pt => pt.as_of_date), x, T+ih+16);
   const evl = eventLayer(events, s.map(pt => pt.as_of_date), x, T, T + ih);   // B-31 markers
   const evNote = events.length ? ` · <span style="color:#a78bfa">markers = key events (hover)</span>` : '';
   const ycap = `<text class="axlab" x="12" y="${(T + ih/2).toFixed(1)}" transform="rotate(-90 12 ${(T + ih/2).toFixed(1)})" text-anchor="middle">consensus rank · 1 = best</text>`;
@@ -1307,20 +1327,21 @@ function playerSpreadChart(d, year, hasTimeline) {
   const sp = d.spread, scouts = d.scouts;
   const pub = scouts.filter(s => s.rank != null);
   const ranksAll = [sp.rank_high, sp.rank_low, sp.consensus_rank, ...pub.map(s=>s.rank)];
-  let rmax = Math.ceil(Math.max(...ranksAll.filter(v=>v!=null))) + 1, rmin = 1;
+  let rmax = Math.max(10, Math.ceil(Math.max(...ranksAll.filter(v=>v!=null))) + 1), rmin = 1;
   // stack scout dots by integer rank (beeswarm)
   const counts = {}; pub.forEach(s => { const k = Math.round(s.rank); s._stack = (counts[k]||0); counts[k] = s._stack + 1; });
   const stackMax = Math.max(0, ...Object.values(counts).map(v=>v-1));
   const W = 560, L = 18, R = 18, T = 22, dotStep = 12, axisY = T + (stackMax+1)*dotStep + 10;
   const H = axisY + 20, iw = W - L - R;
-  const x = (r) => L + iw * (r - rmin)/(rmax - rmin);
+  // half a rank of padding each side so edge dots and labels aren't clipped
+  const x = (r) => L + iw * (r - rmin + 0.5)/(rmax - rmin + 1);
   // band + consensus marker
   let g = '';
   if (sp.rank_high != null && sp.rank_low != null && sp.rank_low > sp.rank_high)
     g += `<rect class="band" x="${x(sp.rank_high)}" y="${T-4}" width="${Math.max(1,x(sp.rank_low)-x(sp.rank_high))}" height="${axisY-T+8}" rx="4"/>`;
   g += `<line class="gridln" x1="${L}" y1="${axisY}" x2="${L+iw}" y2="${axisY}"/>`;
-  for (let r = 1; r <= rmax; r += (rmax>30?10:5)) g += `<line class="gridln" x1="${x(r)}" y1="${axisY-3}" x2="${x(r)}" y2="${axisY+3}"/><text class="axlab" x="${x(r)}" y="${axisY+15}" text-anchor="middle">${r}</text>`;
-  if (sp.consensus_rank != null) g += `<line class="consmark" x1="${x(sp.consensus_rank)}" y1="${T-8}" x2="${x(sp.consensus_rank)}" y2="${axisY}"/><text x="${x(sp.consensus_rank)}" y="${T-11}" text-anchor="middle" style="fill:var(--accent);font-size:10px;font-weight:700">consensus ${fmt(sp.consensus_rank)}</text>`;
+  for (let r = 1; r <= rmax; r += (rmax>30?10:rmax>12?5:1)) g += `<line class="gridln" x1="${x(r)}" y1="${axisY-3}" x2="${x(r)}" y2="${axisY+3}"/><text class="axlab" x="${x(r)}" y="${axisY+15}" text-anchor="middle">${r}</text>`;
+  if (sp.consensus_rank != null) g += `<line class="consmark" x1="${x(sp.consensus_rank)}" y1="${T-8}" x2="${x(sp.consensus_rank)}" y2="${axisY}"/><text x="${x(sp.consensus_rank)}" y="${T-11}" text-anchor="${x(sp.consensus_rank) < L + 40 ? 'start' : x(sp.consensus_rank) > L + iw - 40 ? 'end' : 'middle'}" style="fill:var(--accent);font-size:10px;font-weight:700">consensus ${fmt(sp.consensus_rank)}</text>`;
   // scout dots (clickable → board)
   const dots = pub.map((s,i) => `<circle class="sdot pub" data-k="p${i}" cx="${x(s.rank)}" cy="${axisY - 8 - s._stack*dotStep}" r="4"/>`).join('');
   const spreadTitle = hasTimeline ? 'Range of scout opinion' : 'Where the scouts had him';
