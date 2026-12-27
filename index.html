@@ -7,7 +7,7 @@
 <style>
   :root {
     --bg: #0f1115; --panel: #171a21; --panel-2: #1e222b; --line: #2a2f3a;
-    --ink: #e8ebf0; --ink-dim: #98a0b0; --ink-faint: #6b7383;
+    --ink: #e8ebf0; --ink-dim: #98a0b0; --ink-faint: #8d95a6;
     --accent: #4ea1ff; --accent-dim: #2b3a52;
     --S: #f5c518; --A: #34d399; --B: #5eead4; --C: #fbbf24; --D: #fb923c; --F: #f87171;
     --hit: #34d399; --depth: #94a3b8; --miss: #f87171; --na: #4b5563;
@@ -24,9 +24,12 @@
   .toprow { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
   header.top h1 { font-size: 18px; margin: 0; letter-spacing: .2px; }
   header.top .sub { color: var(--ink-faint); font-size: 12.5px; }
+  .live[hidden] { display: none; }
   .live { margin-left: auto; color: var(--ink-faint); font-size: 12px; display: flex; align-items: center; gap: 6px; }
   .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--A); box-shadow: 0 0 0 3px rgba(52,211,153,.18); }
-  nav.tabs { display: flex; gap: 4px; margin-top: 12px; }
+  nav.tabs { display: flex; gap: 4px; margin-top: 12px; overflow-x: auto; scrollbar-width: none; }
+  nav.tabs::-webkit-scrollbar { display: none; }
+  nav.tabs a { flex: none; white-space: nowrap; }
   nav.tabs a { padding: 9px 16px; color: var(--ink-dim); font-size: 13.5px; font-weight: 600; border-bottom: 2px solid transparent; }
   nav.tabs a.active { color: var(--ink); border-bottom-color: var(--accent); }
   main { max-width: 1100px; margin: 0 auto; padding: 22px 24px 80px; }
@@ -38,7 +41,8 @@
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 16px 14px; cursor: pointer; transition: border-color .15s, transform .05s; }
   .card:hover { border-color: var(--accent-dim); } .card:active { transform: translateY(1px); }
-  .card .yr { font-size: 26px; font-weight: 700; }
+  .card .yr { font-size: 26px; font-weight: 700; margin: 0; } .card .yr a { color: var(--ink); }
+  h2.big { margin: 0; line-height: 1.25; } h2.pname { margin: 0; font-weight: 400; } .breakhead h3 { display: inline; font-size: inherit; }
   .card .yr small { font-size: 12px; color: var(--ink-faint); font-weight: 500; margin-left: 6px; }
   .grades { display: flex; gap: 10px; margin: 12px 0 10px; }
   .gbox { flex: 1; background: var(--panel-2); border-radius: 9px; padding: 9px 10px; display: flex; align-items: center; gap: 9px; }
@@ -78,7 +82,7 @@
   .legend { display: flex; flex-wrap: wrap; gap: 12px; color: var(--ink-dim); font-size: 12px; }
   .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
 
-  .scouts { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px,1fr)); gap: 12px; }
+  .scouts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%),1fr)); gap: 12px; }
   .scout { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
   .scout .nm { font-weight: 600; } .scout .axes { display: flex; gap: 16px; margin: 10px 0; }
   .scout .axis .lab { font-size: 10.5px; text-transform: uppercase; letter-spacing: .5px; color: var(--ink-faint); margin-bottom: 4px; }
@@ -87,7 +91,7 @@
 
   table { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
   th, td { padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
-  th { background: var(--panel-2); color: var(--ink-dim); font-size: 11.5px; text-transform: uppercase; letter-spacing: .5px; cursor: pointer; user-select: none; position: sticky; top: 0; }
+  th { background: var(--panel-2); color: var(--ink-dim); font-size: 11.5px; text-transform: uppercase; letter-spacing: .5px; position: sticky; top: 0; z-index: 1; }
   th.sorted::after { content: " ▾"; color: var(--accent); } th.sorted.asc::after { content: " ▴"; }
   tbody tr:hover { background: #1b1f28; }
   td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
@@ -95,12 +99,17 @@
   .table-wrap { max-height: 600px; overflow: auto; border-radius: var(--radius); border: 1px solid var(--line); }
   .table-wrap table { border: none; }
   .rank { color: var(--ink-faint); }
+  .thsort { font: inherit; color: inherit; background: none; border: 0; padding: 4px 0; margin: 0; min-height: 24px; cursor: pointer; text-transform: inherit; letter-spacing: inherit; text-align: inherit; }
+  .thsort:hover { color: var(--ink); }
+  tbody th.rowh { position: static; background: none; color: var(--ink); font-size: inherit; font-weight: 600; text-transform: none; letter-spacing: 0; user-select: auto; }
+  table.agg tbody th.rowh { position: sticky; top: auto; background: var(--panel); font-size: 12.5px; }
+  .table-wrap, .agg-wrap { position: relative; }
 
   .chip { font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 600; }
   .chip.hit { background: rgba(52,211,153,.14); color: var(--hit); }
   .chip.depth { background: rgba(148,163,184,.16); color: var(--depth); }
   .chip.miss { background: rgba(248,113,113,.14); color: var(--miss); }
-  .chip.na { background: rgba(75,85,99,.2); color: var(--na); }
+  .chip.na { background: rgba(75,85,99,.2); color: var(--ink-dim); }
   .chip.steal { background: rgba(192,132,252,.16); color: var(--steal); }
   .chip.bust { background: rgba(248,113,113,.14); color: var(--bust); }
   .chip.met { background: rgba(148,163,184,.16); color: var(--met); }
@@ -132,13 +141,12 @@
   table.agg td.num, table.agg th.num { text-align: center; font-variant-numeric: tabular-nums; }
   table.agg .stickyc { position: sticky; left: 0; z-index: 2; background: var(--panel); }
   table.agg thead .stickyc { z-index: 4; background: var(--panel-2); }
-  table.agg td.plyr { position: sticky; left: 46px; z-index: 2; background: var(--panel); font-weight: 600; min-width: 150px; }
+  table.agg tbody th.plyr { position: sticky; left: 46px; z-index: 2; background: var(--panel); font-weight: 600; min-width: 150px; }
   table.agg thead th.plyr { left: 46px; }
   table.agg tbody tr:hover td { background: #1b1f28; }
   table.agg td.cell { color: var(--ink-dim); }
   table.agg td.cell.paid { color: #fca5a5; font-style: italic; }
   table.agg td.cell.top { color: var(--ink); font-weight: 700; }
-  table.agg td.blank { color: var(--ink-faint); opacity: .35; }
   .tag-star { color: var(--star); } .tag-hit { color: var(--hit); } .tag-miss { color: var(--miss); }
 
   /* filters / search inputs (archive) */
@@ -155,7 +163,7 @@
   .distcol .h { font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: var(--ink-dim); margin-bottom: 7px; display: flex; justify-content: space-between; }
   .distcol .h .muted { color: var(--ink-faint); text-transform: none; letter-spacing: 0; }
   /* glossary */
-  .gloss { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px,1fr)); gap: 12px; }
+  .gloss { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%),1fr)); gap: 12px; }
   .gterm { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 13px 15px; }
   .gterm .t { font-weight: 700; margin-bottom: 5px; }
   .gterm .d { color: var(--ink-dim); font-size: 12.5px; line-height: 1.6; }
@@ -198,10 +206,39 @@
   svg.chart .qfill-field_misses { fill: var(--ink-faint); opacity: .045; }
   svg.chart .qlabel { fill: var(--ink-dim); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; opacity: .9; }
   svg.chart .divider { stroke: var(--line); stroke-width: 1; stroke-dasharray: 4 4; }
-  svg.chart .whisk { stroke: var(--ink-faint); stroke-width: 1; opacity: .45; }
-  svg.chart .tdot { stroke: var(--bg); stroke-width: 1.5; cursor: pointer; }
-  svg.chart .tdot.dim { opacity: .5; }
+  svg.chart .tdot { stroke: var(--panel); stroke-width: 1.5; cursor: pointer; }
+  svg.chart .tlead { stroke: var(--ink-faint); stroke-width: .8; opacity: .7; }
   svg.chart .tlab { fill: var(--ink-dim); font-size: 9.5px; font-weight: 700; cursor: pointer; font-variant-numeric: tabular-nums; }
+  /* team ranking rows: one shared scale, dot = average, bar = 95% range */
+  .toolbar .fld { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .teamlead { font-size: 15px; line-height: 1.6; color: var(--ink); max-width: 760px; margin: 0 0 8px; }
+  .trow { display: grid; grid-template-columns: 28px 176px minmax(140px, 1fr) 56px 224px 84px; gap: 14px; align-items: center; padding: 9px 16px; border-top: 1px solid var(--line); }
+  .panelbox.norank .trow { grid-template-columns: 0 176px minmax(140px, 1fr) 56px 224px 0; }
+  .trow.th { border-top: 0; font-size: 12px; color: var(--ink-dim); align-items: end; }
+  .trow.team { cursor: pointer; } .trow.team:hover { background: var(--panel-2); }
+  .trow .n { text-align: right; font-variant-numeric: tabular-nums; }
+  .trow .rk { color: var(--ink-faint); }
+  .trow .nm { color: var(--ink); font-weight: 600; }
+  .trow .v { font-weight: 700; }
+  .trow .bp { font-size: 12.5px; color: var(--ink-dim); min-width: 0; }
+  .tband { position: relative; height: 18px; }
+  .tband i { position: absolute; display: block; }
+  .tband .zero { top: -9px; bottom: -9px; width: 1px; background: var(--ink-faint); opacity: .55; }
+  .tband .bar { top: 7px; height: 4px; border-radius: 2px; background: var(--ink-faint); opacity: .6; }
+  .tband .pt { top: 4px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--ink); }
+  .tband.luck .bar { top: 3px; height: 12px; border-radius: 4px; opacity: .28; background: var(--ink-faint) !important; }
+  .tband.up .pt, .tband.up .bar { background: var(--hit); } .tband.down .pt, .tband.down .bar { background: var(--miss); }
+  .tscale { position: relative; height: 16px; } .tscale span { position: absolute; transform: translateX(-50%); font-variant-numeric: tabular-nums; }
+  @media (max-width: 860px) {
+    .trow { grid-template-columns: 24px 1fr 56px; gap: 6px 10px; padding: 11px 14px; }
+    .panelbox.norank .trow { grid-template-columns: 0 1fr 56px; }
+    .trow .tband, .trow .tscale { grid-column: 2 / 4; grid-row: 2; }
+    .trow .bp { grid-column: 2 / 4; grid-row: 3; }
+    .trow .ob, .trow.th > :not(.tscale) { display: none; }
+    .trow.th .tscale { grid-row: 1; } .trow.th.noscale { display: none; }
+    .trow.th + .trow.team { border-top: 1px solid var(--line); } .trow.th.noscale + .trow.team { border-top: 0; }
+    .tband .zero { top: 0; bottom: 0; }
+  }
   .qchip { display: inline-block; font-size: 11px; padding: 2px 9px; border-radius: 999px; font-weight: 600; border: 1px solid transparent; }
   .qchip.independent { background: rgba(52,211,153,.14); color: var(--hit); border-color: rgba(52,211,153,.3); }
   .qchip.board_right { background: rgba(78,161,255,.14); color: var(--accent); border-color: rgba(78,161,255,.3); }
@@ -214,27 +251,51 @@
   .axcard .sub { font-size: 12px; color: var(--ink-faint); margin-top: 4px; line-height: 1.6; }
   .val-pos { color: var(--hit); } .val-neg { color: var(--miss); }
 
-  /* range/landscape rows */
-  .rangerow { display: grid; grid-template-columns: 26px 190px 1fr 40px; gap: 10px; align-items: center; padding: 4px 0; cursor: pointer; border-radius: 6px; }
-  .rangerow:hover { background: #1b1f28; }
-  .rangerow .rk { text-align: right; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
-  .rangerow .nm { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .rangerow .nm small { color: var(--ink-faint); font-weight: 500; margin-left: 5px; }
-  .rangerow .sg { text-align: right; color: var(--ink-faint); font-size: 11.5px; }
-  .rbar { position: relative; height: 16px; }
-  .rbar .track { position: absolute; top: 7px; height: 3px; background: var(--line); left: 0; right: 0; border-radius: 2px; }
-  .rbar .span { position: absolute; top: 6px; height: 5px; background: var(--accent); opacity: .28; border-radius: 3px; }
-  .rbar .cons { position: absolute; top: 2px; width: 3px; height: 13px; background: var(--accent); border-radius: 2px; }
 
-  /* movers (risers / fallers) */
-  .movers { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  .movecol .h { font-size: 11px; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 6px; }
-  .movecol.up .h { color: var(--hit); } .movecol.down .h { color: var(--miss); }
-  .moverow { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 6px; cursor: pointer; font-size: 12.5px; }
-  .moverow:hover { background: #1b1f28; }
-  .moverow .nm { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .moverow .d { font-variant-numeric: tabular-nums; font-weight: 700; }
-  .moverow.up .d { color: var(--hit); } .moverow.down .d { color: var(--miss); }
+  /* consensus page */
+  .sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .skip { position: absolute; left: 12px; top: -60px; z-index: 200; background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 8px; font-weight: 600; }
+  .skip:focus { top: 10px; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+  nav.tabs a:focus-visible { outline-offset: -3px; }
+  main:focus { outline: none; }
+  .crumbs + h2 { scroll-margin-top: 12px; }
+  .lead a, .teamlead a, .empty a { text-decoration: underline; text-underline-offset: 2px; }
+  .ctable-wrap { position: relative; overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); }
+  table.ctable { border: 0; }
+  .ctable caption { text-align: left; padding: 12px 16px; font-size: 13px; color: var(--ink-dim); background: var(--panel); }
+  .ctable th, .ctable td { white-space: normal; padding: 9px 12px; }
+  .ctable thead th { position: static; cursor: default; text-transform: none; letter-spacing: 0; font-size: 12.5px; vertical-align: bottom; user-select: auto; }
+  .ctable tbody th { background: none; color: var(--ink); font-size: 14px; font-weight: 600; text-transform: none; letter-spacing: 0; position: static; cursor: default; user-select: auto; }
+  .ctable tbody th a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--ink-faint); text-underline-offset: 3px; display: inline-block; padding: 2px 0; }
+  .ctable tbody th a:hover { color: var(--accent); }
+  .ctable tbody th .muted { font-weight: 500; font-size: 12px; }
+  .ctable td.num { white-space: nowrap; }
+  .crange { width: 44%; }
+  .crange > div { display: flex; align-items: center; gap: 12px; }
+  .crange .rt { flex: none; width: 52px; font-variant-numeric: tabular-nums; }
+  .cbar { position: relative; flex: 1; height: 16px; border-bottom: 0; }
+  .cbar::before { content: ""; position: absolute; left: 0; right: 0; top: 7px; height: 2px; background: var(--line); }
+  .cbar i { position: absolute; display: block; }
+  .cbar .sp { top: 4px; height: 8px; border-radius: 4px; background: #3f6fa8; }
+  .cbar .av { top: 0; width: 4px; height: 16px; margin-left: -2px; border-radius: 2px; background: var(--ink); }
+  .cscale { position: relative; height: 16px; margin: 4px 0 0 64px; font-weight: 500; }
+  .cscale span { position: absolute; transform: translateX(-50%); font-variant-numeric: tabular-nums; }
+  .cmoves { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 28px; }
+  .chead { font-size: 14px; margin: 0 0 4px; }
+  .cmove { list-style: none; margin: 0; padding: 0; }
+  .cmove li { display: grid; grid-template-columns: 1fr auto 44px; gap: 12px; align-items: baseline; padding: 7px 0; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  .cmove li > span:first-child { min-width: 0; } .cmove b { text-align: right; }
+  .cmove a { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--ink-faint); text-underline-offset: 3px; }
+  .cdata { margin-top: 14px; } .cdata summary { cursor: pointer; color: var(--accent); padding: 5px 0; } .cdata .ctable-wrap { margin-top: 8px; }
+  @media (max-width: 700px) {
+    .ctable th, .ctable td { padding: 9px 5px; } .ctable tr > :first-child { padding-left: 10px; } .ctable tr > :last-child { padding-right: 10px; }
+    .ctable tbody th { font-size: 13px; } .ctable thead th { font-size: 12px; } .ctable caption { padding: 10px; }
+    .cbar, .cscale { display: none; } .crange { width: auto; } .crange .rt { width: auto; white-space: nowrap; }
+    .cmoves { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
 
   /* stat strip (player page range stats) */
   .statstrip { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 4px; }
@@ -253,8 +314,8 @@
   .scoutlist-row.paid td { color: #fca5a5; font-style: italic; }
 
   /* ---- player page: vitals card + stats (HP-style card, HSC-style stats) ---- */
-  .pgrid { display: grid; grid-template-columns: 280px 1fr; gap: 18px; align-items: start; }
-  @media (max-width: 860px) { .pgrid { grid-template-columns: 1fr; } }
+  .pgrid { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 18px; align-items: start; }
+  @media (max-width: 860px) { .pgrid { grid-template-columns: minmax(0, 1fr); } }
   .pcard { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; position: sticky; top: 12px; }
   .pcard .mugbox { position: relative; background: linear-gradient(180deg, #1b2029, #14171d); min-height: 150px;
     display: flex; align-items: flex-end; justify-content: center; }
@@ -262,7 +323,7 @@
   .pcard .muginit { font-size: 64px; font-weight: 800; color: var(--ink-faint); padding: 40px 0 30px; }
   .pcard .rankbadge { position: absolute; top: 10px; left: 10px; background: var(--accent); color: #06233f;
     border-radius: 9px; padding: 4px 9px; text-align: center; line-height: 1.15; }
-  .pcard .rankbadge .rl { display: block; font-size: 8.5px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; opacity: .75; }
+  .pcard .rankbadge .rl { display: block; font-size: 8.5px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; }
   .pcard .rankbadge .rv { font-size: 19px; font-weight: 800; }
   .pcard .body { padding: 14px 16px 16px; }
   .pcard .pname { font-size: 15px; color: var(--ink-dim); line-height: 1.1; }
@@ -275,7 +336,7 @@
   .predraft { margin-top: 12px; color: var(--ink-dim); font-size: 12px; }
   .draftbanner { margin-top: 13px; background: var(--accent-dim); border-radius: 9px; padding: 9px 12px; }
   .draftbanner .db1 { font-weight: 800; font-size: 14px; }
-  .draftbanner .db2 { color: var(--ink-dim); font-size: 12px; margin-top: 1px; }
+  .draftbanner .db2 { color: var(--ink); font-size: 12px; margin-top: 1px; }
   .draftbanner.undrafted { background: #221c0c; }
   /* value block + percentile bars */
   .valgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
@@ -326,7 +387,7 @@
   .gbrow select, .gbrow input[type=text] { background: var(--panel-2); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; font: inherit; font-size: 13px; min-width: 210px; }
   .gblab { display: block; font-size: 12px; color: var(--ink-dim); margin-bottom: 6px; }
   #gbtext { width: 100%; box-sizing: border-box; min-height: 200px; resize: vertical; background: var(--panel-2); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 11px 12px; font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; }
-  #gbtext:focus, .gbrow select:focus, .gbrow input:focus { outline: none; border-color: var(--accent); }
+  #gbtext:focus, .gbrow select:focus, .gbrow input:focus { border-color: var(--accent); }
   .gbactions { display: flex; gap: 8px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
   .btn.primary { background: var(--accent-dim); color: var(--ink); border-color: var(--accent-dim); }
   .btn.primary:hover { border-color: var(--accent); color: var(--ink); }
@@ -343,25 +404,27 @@
 </style>
 </head>
 <body>
+<a class="skip" href="#app" id="skip">Skip to content</a>
 <header class="top">
   <div class="toprow">
     <h1>Board Battles</h1>
     <span class="sub">Rank the rankers · v1</span>
     <span class="live"><span class="dot"></span> live from SQLite</span>
   </div>
-  <nav class="tabs" id="tabs">
-    <a data-route="#/consensus">Consensus</a>
-    <a data-route="#/scouts">Scouts</a>
-    <a data-route="#/grade">Grade My Board</a>
-    <a data-route="#/teams">Teams</a>
-    <a data-route="#/market">Market</a>
-    <a data-route="#/classes">Classes</a>
-    <a data-route="#/aggregate">Aggregate</a>
-    <a data-route="#/archive">Archive</a>
-    <a data-route="#/glossary">Glossary</a>
+  <nav class="tabs" id="tabs" aria-label="Main">
+    <a href="#/worth" data-route="#/worth">Worth Reading?</a>
+    <a href="#/consensus" data-route="#/consensus">Consensus</a>
+    <a href="#/scouts" data-route="#/scouts">Scouts</a>
+    <a href="#/grade" data-route="#/grade">Grade My Board</a>
+    <a href="#/teams" data-route="#/teams">Teams</a>
+    <a href="#/market" data-route="#/market">Market</a>
+    <a href="#/classes" data-route="#/classes">Classes</a>
+    <a href="#/aggregate" data-route="#/aggregate">Aggregate</a>
+    <a href="#/archive" data-route="#/archive">Archive</a>
+    <a href="#/glossary" data-route="#/glossary">Glossary</a>
   </nav>
 </header>
-<main id="app"><div class="empty">Loading…</div></main>
+<main id="app" tabindex="-1"><div class="empty">Loading…</div></main>
 
 <script>window.__SNAPSHOT_URL__ = "data.json.gz";</script>
 <script>
@@ -429,6 +492,9 @@ async function api(path) {
     m = path.match(/\/api\/teams\/(\d+)/); if (m && s.team_leaderboards && s.team_leaderboards[m[1]]) return s.team_leaderboards[m[1]];
     m = path.match(/\/api\/team\/([A-Za-z]+)/); if (m && s.team_details && s.team_details[m[1]]) return s.team_details[m[1]];
     if (path === '/api/market') return s.market;
+    if (path === '/api/worth' && s.worth) return s.worth;
+    if (path === '/api/gms' && s.gms) return s.gms;
+    if (path === '/api/scouting' && s.scouting) return s.scouting;
     throw new Error('not in snapshot: ' + path);
   }
   const r = await fetch(path); if (!r.ok) throw new Error(path + ' → ' + r.status); return r.json();
@@ -437,7 +503,7 @@ async function api(path) {
 function tierBadge(tier, source, small) {
   if (!tier) return `<span class="tier none ${small?'sm':''}">–</span>`;
   const prov = source === 'provisional' ? ' prov' : '';
-  return `<span class="tier tier-${tier}${prov} ${small?'sm':''}" title="${source==='curved'?'curved (engine)':'provisional — absolute band, curve pending'}">${tier}</span>`;
+  return `<span class="tier tier-${tier}${prov} ${small?'sm':''}" title="${source==='curved'?'curved (engine)':'provisional — absolute band, curve pending'}">${tier}${prov ? '<span class="sr"> (provisional)</span>' : ''}</span>`;
 }
 
 // ---- generic sortable table ----
@@ -446,9 +512,9 @@ function sortableTable(columns, rows, defaultSort, onRow) {
   const wrap = $(`<div class="table-wrap"><table><thead><tr></tr></thead><tbody></tbody></table></div>`);
   const tr = wrap.querySelector('thead tr');
   columns.forEach(col => {
-    const th = $(`<th class="${col.num ? 'num' : ''}">${col.label}</th>`);
-    if (col.key) th.onclick = () => { if (sortKey === col.key) asc = !asc; else { sortKey = col.key; asc = !col.num; } render(); };
-    else th.style.cursor = 'default';
+    const sorts = col.key && col.key !== '_r';
+    const th = $(`<th scope="col" class="${col.num ? 'num' : ''}">${sorts ? `<button type="button" class="thsort">${col.label}</button>` : col.label}</th>`);
+    if (sorts) th.firstChild.onclick = () => { if (sortKey === col.key) asc = !asc; else { sortKey = col.key; asc = !col.num; } render(); };
     tr.appendChild(th);
   });
   const tbody = wrap.querySelector('tbody');
@@ -463,13 +529,14 @@ function sortableTable(columns, rows, defaultSort, onRow) {
     });
     tbody.innerHTML = '';
     sorted.forEach((r, i) => {
-      const cells = columns.map(c => `<td class="${c.num ? 'num' : ''}">${c.render ? c.render(r, i) : (r[c.key] ?? '—')}</td>`).join('');
+      const cells = columns.map(c => `<${c.rowHead ? 'th scope="row" class="rowh"' : `td class="${c.num ? 'num' : ''}"`}>${c.render ? c.render(r, i) : (r[c.key] ?? '—')}</${c.rowHead ? 'th' : 'td'}>`).join('');
       const row = $(`<tr class="${onRow ? 'clickrow' : ''}">${cells}</tr>`);
-      if (onRow) row.onclick = () => onRow(r);
+      if (onRow) row.onclick = (e) => { if (!e.target.closest('a')) onRow(r); };
       tbody.appendChild(row);
     });
     tr.querySelectorAll('th').forEach((th, idx) => {
       th.classList.toggle('sorted', columns[idx].key === sortKey);
+      if (columns[idx].key === sortKey) th.setAttribute('aria-sort', asc ? 'ascending' : 'descending'); else th.removeAttribute('aria-sort');
       th.classList.toggle('asc', columns[idx].key === sortKey && asc);
     });
   }
@@ -515,12 +582,12 @@ async function viewScouts() {
 
   const cols = [
     { key: '_r', label: '#', render: (r,i)=>`<span class="rank">${i+1}</span>` },
-    { key: 'source_name', label: 'Scout / source', render: r=>`<a>${r.source_name}</a>` },
+    { key: 'source_name', label: 'Scout / source', rowHead: true, render: r=>`<a href="#/scout/${r.source_id}">${r.source_name}</a>` },
     { key: 'source_type', label: 'Type', render: r=>`<span class="tiercell">${(r.source_type||'').replace(/_/g,' ')}</span>` },
     { key: 'n_classes', label: 'Classes', num: true },
-    { key: 'draft_accuracy_skill', label: 'Draft Acumen · skill%', render: r=>`<div class="axiscell">${tierBadge(r.draft_accuracy_tier, r.draft_accuracy_tier_source, true)}<b>${skillPct(r.draft_accuracy_skill)}</b> <span class="rank" title="raw composite">${fmt(r.draft_accuracy_score)}</span></div>` },
-    { key: 'value_skill', label: 'Value · skill%', render: r=>`<div class="axiscell">${tierBadge(r.value_tier, r.value_tier_source, true)}<b>${skillPct(r.value_skill)}</b> <span class="rank" title="raw composite">${fmt(r.value_score)}</span></div>` },
-    { key: 'years', label: 'Years (→ board)', render: r=>`<span class="tiercell">${r.years.map(y=>`<a onclick="event.stopPropagation();location.hash='#/board/${r.source_id}/${y}'">${y}</a>`).join(', ')}</span>` },
+    { key: 'draft_accuracy_skill', label: 'Draft Acumen · skill%', render: r=>`<div class="axiscell">${tierBadge(r.draft_accuracy_tier, r.draft_accuracy_tier_source, true)}<b>${skillPct(r.draft_accuracy_skill)}</b> <span class="rank" title="raw composite">${sr('raw score ')}${fmt(r.draft_accuracy_score)}</span></div>` },
+    { key: 'value_skill', label: 'Value · skill%', render: r=>`<div class="axiscell">${tierBadge(r.value_tier, r.value_tier_source, true)}<b>${skillPct(r.value_skill)}</b> <span class="rank" title="raw composite">${sr('raw score ')}${fmt(r.value_score)}</span></div>` },
+    { key: 'years', label: 'Years (→ board)', render: r=>`<span class="tiercell">${r.years.map(y=>`<a href="#/board/${r.source_id}/${y}">${y}</a>`).join(', ')}</span>` },
   ];
   document.getElementById('board').appendChild(sortableTable(cols, data.scouts, {key:'draft_accuracy_skill', asc:false}, r=>{ location.hash = '#/scout/'+r.source_id; }));
 }
@@ -532,7 +599,7 @@ async function viewScout(id) {
   let d; try { d = await api('/api/scout/'+id); } catch(e){ app.innerHTML = `<div class="empty">No source ${id}. <a href="#/scouts">Back</a></div>`; return; }
   const s = d.source;
   app.innerHTML = `<div class="crumbs"><a href="#/scouts">Scouts</a> › <b>${s.name}</b></div>
-    <div class="detail-head"><div><div class="big">${s.name}</div>
+    <div class="detail-head"><div><h2 class="big">${s.name}</h2>
       <div class="summary-line">${(s.type||'').replace(/_/g,' ')}${s.access?` · ${s.access}`:''}${s.url?` · <a href="${s.url}" target="_blank" rel="noopener">source ↗</a>`:''}</div></div></div>
     <h2 class="section">Report card — ${d.boards.length} graded board${d.boards.length!==1?'s':''}</h2>
     <div class="scouts" id="boards"></div>`;
@@ -551,7 +618,7 @@ function scoutCard(s, showYear) {
   const fieldN = s.field_n_da ?? s.field_n_value ?? null;
   const linkable = s.source_id != null && s.draft_year != null;
   const el = $(`<div class="scout${linkable ? ' clickrow' : ''}">
-    <div class="nm">${showYear ? s.draft_year + ' board' : s.source_name} ${linkable ? '<span class="rank" style="font-weight:500">— view board →</span>' : ''} ${s.value_is_provisional ? '<span class="pill prov">value provisional</span>' : ''}${!s.is_curved ? '<span class="pill pending">tier provisional</span>' : ''}</div>
+    <div class="nm">${linkable ? `<a href="#/board/${s.source_id}/${s.draft_year}">${showYear ? s.draft_year + ' board' : s.source_name}</a>` : showYear ? s.draft_year + ' board' : s.source_name} ${s.value_is_provisional ? '<span class="pill prov">value provisional</span>' : ''}${!s.is_curved ? '<span class="pill pending">tier provisional</span>' : ''}</div>
     <div class="axes">
       <div class="axis"><div class="lab">Draft Acumen</div>
         <div class="axiscell">${tierBadge(s.draft_accuracy_tier, s.draft_accuracy_tier_source)}<span class="bigskill">${skillPct(s.draft_accuracy_skill)}</span></div>
@@ -565,7 +632,7 @@ function scoutCard(s, showYear) {
       Value: <b>${skillPct(s.value_skill)}</b>${s.value_ceiling!=null?` (ceiling ${fmt(s.value_ceiling)})`:''}${s.value_draft_benchmark!=null?` · draft-order benchmark <b>${fmt(s.value_draft_benchmark)}</b>`:''} · ρ <b>${fmt(s.spearman_value,3)}</b> · NDCG <b>${fmt(s.ndcg_value,3)}</b> · steals <b>${s.steals_found ?? '—'}</b>/busts <b>${s.busts_flagged ?? '—'}</b><br>
       Over <b>${s.overlap_n ?? '—'}</b> players${fieldN?` · field n=${fieldN}`:''}${!s.is_curved?' — tier holds until ≥5 boards' : ''}${s.access && s.access!=='public' ? ' · <span style="color:#fca5a5">'+s.access+' source</span>' : ''}
     </div></div>`);
-  if (linkable) el.onclick = () => { location.hash = '#/board/' + s.source_id + '/' + s.draft_year; };
+  if (linkable) el.onclick = (e) => { if (!e.target.closest('a')) location.hash = '#/board/' + s.source_id + '/' + s.draft_year; };
   return el;
 }
 
@@ -585,14 +652,14 @@ async function viewClasses() {
       ? `<span class="pill ok">${c.n_sources_graded} scout${c.n_sources_graded>1?'s':''} graded</span>`
       : `<span class="pill warn">awaiting boards</span>`;
     const card = $(`<div class="card" data-year="${c.draft_year}">
-      <div class="yr">${c.draft_year}<small>draft class</small></div>
+      <h3 class="yr"><a href="#/class/${c.draft_year}">${c.draft_year}<small>draft class</small></a></h3>
       <div class="grades">
         <div class="gbox">${tierBadge(c.draft_accuracy_tier,'provisional',true)}<div><div class="lab">Draft Acumen</div><div class="score"><b>${skillPct(c.draft_accuracy_skill)}</b> <span class="rank">${fmt(c.draft_accuracy_score)}</span></div></div></div>
         <div class="gbox">${tierBadge(c.value_tier,'provisional',true)}<div><div class="lab">Value</div><div class="score"><b>${skillPct(c.value_skill)}</b> <span class="rank">${fmt(c.value_score)}</span></div></div></div>
       </div>
       <div class="meta">${statusPill}<span class="pill">${cov.join(' · ')}</span>${c.value_is_provisional ? '<span class="pill prov">provisional</span>' : ''}</div>
     </div>`);
-    card.onclick = () => { location.hash = '#/class/' + c.draft_year; };
+    card.onclick = (e) => { if (!e.target.closest('a')) location.hash = '#/class/' + c.draft_year; };
     grid.appendChild(card);
   }
 }
@@ -611,7 +678,7 @@ async function viewClass(year) {
   const summary = [`${d.picks_loaded} picks loaded`, d.has_value ? `value @ ${d.value_checkpoint_years}-yr checkpoint` : 'value not loaded yet'];
 
   app.innerHTML = `<div class="crumbs"><a href="#/classes">Classes</a> › <b>${year}</b></div>
-    <div class="detail-head"><div><div class="big">${year} draft class</div><div class="summary-line">${summary.join(' · ')}</div></div></div>
+    <div class="detail-head"><div><h2 class="big">${year} draft class</h2><div class="summary-line">${summary.join(' · ')}</div></div></div>
     ${tierBar}
     <div id="scouts-sec"></div>
     <h2 class="section">Team leaderboard — realized value drafted</h2><div id="teams"></div>
@@ -641,7 +708,7 @@ async function viewClass(year) {
   const slotHeader = d.slot_metric_available ? 'vs Slot' : 'vs Slot <span class="pill pending">pending</span>';
   const playerCols = [
     { key: 'pick', label: 'Pick', num: true, render: r=>`<span class="rank">#</span>${r.pick ?? '—'}` },
-    { key: 'player', label: 'Player', render: r=> r.pid != null ? `<a onclick="event.stopPropagation();location.hash='#/player/${year}/${r.pid}'">${esc(cleanName(r.player))}</a>` : mdName(r.player) },
+    { key: 'player', label: 'Player', rowHead: true, render: r=> r.pid != null ? `<a href="#/player/${year}/${r.pid}">${esc(cleanName(r.player))}</a>` : mdName(r.player) },
     { key: 'pos', label: 'Pos' },
     { key: 'team', label: 'Team' },
     { key: 'ps', label: 'Point Shares', num: true, render: r=> r.ps==null?'—':`<b>${fmt(r.ps)}</b>` },
@@ -678,7 +745,7 @@ async function viewBoard(sid, year) {
   const pv = d.provenance;
   const provChip = pv ? ` · <span class="chip ${pv.verified ? 'hit' : 'pend'} help" title="${esc(pv.detail)}">${pv.verified ? '✓ ' : ''}${esc(pv.label)}</span>` : '';
   app.innerHTML = `<div class="crumbs"><a href="#/scouts">Scouts</a> › <a href="#/scout/${s.id}">${s.name}</a> › <a href="#/class/${year}">${year}</a> › <b>board</b></div>
-    <div class="detail-head"><div><div class="big">${s.name} — ${year} board</div>
+    <div class="detail-head"><div><h2 class="big">${s.name} — ${year} board</h2>
       <div class="summary-line">${(s.type||'').replace(/_/g,' ')}${s.access?` · ${s.access}`:''} · ${d.n_ranked} players ranked${srcLink}${provChip}</div></div></div>
     <div id="grade"></div>
     <div id="body"></div>`;
@@ -702,7 +769,7 @@ async function viewBoard(sid, year) {
   const cpLab = d.value_checkpoint_years ? `@${d.value_checkpoint_years}yr` : '';
   const cols = [
     { key: 'rank', label: 'Their rank', num: true, render: r=>`<b>${r.rank}</b>` },
-    { key: 'player', label: 'Player', render: r=> r.pid != null ? `<a onclick="event.stopPropagation();location.hash='#/player/${year}/${r.pid}'">${esc(cleanName(r.player))}</a>` : mdName(r.player) },
+    { key: 'player', label: 'Player', rowHead: true, render: r=> r.pid != null ? `<a href="#/player/${year}/${r.pid}">${esc(cleanName(r.player))}</a>` : mdName(r.player) },
     { key: 'pos', label: 'Pos' },
     { key: 'pick', label: 'Actual pick', num: true, render: r=> r.pick==null?'<span class="rank">undrafted</span>':`<span class="rank">#</span>${r.pick}` },
     { key: 'vs_draft', label: 'vs draft', num: true, render: r=> r.vs_draft==null?'—':`<span class="chip ${r.vs_draft>0?'hit':(r.vs_draft<0?'miss':'met')}">${r.vs_draft>0?'+':''}${r.vs_draft}</span>` },
@@ -745,28 +812,28 @@ async function viewAggregate(year) {
 
   const outClass = (t)=> t==='star'?'tag-star':(['star','top_contributor'].includes(t)?'tag-hit':(['fringe','never_nhl'].includes(t)?'tag-miss':''));
   const head = `<thead><tr>
-    <th class="stickyc num">#</th>
+    <th class="stickyc num">Avg</th>
     <th class="plyr">Player</th>
     <th class="num">Pick</th>
     <th class="num">PS</th>
     <th>Outcome</th>
-    <th class="num" title="Number of boards that ranked this player">n</th>
-    <th class="num" title="Best (highest) and worst (lowest) rank any board gave — the spread of scout opinion">Range</th>
-    <th class="num" title="Standard deviation of the ranks — how much the scouts disagreed (higher = more disagreement)">σ</th>
-    ${d.sources.map(s=>`<th class="rot num${s.paid?' paid':''}" title="${s.name}${s.paid?' (hidden — ranges only)':''}">${s.paid?`<div>${s.name}</div>`:`<div><a onclick="event.stopPropagation();location.hash='#/board/${s.id}/${year}'">${s.name}</a></div>`}</th>`).join('')}
+    <th class="num help" title="Number of boards that ranked this player">n</th>
+    <th class="num help" title="Best (highest) and worst (lowest) rank any board gave — the spread of scout opinion">Range</th>
+    <th class="num help" title="Standard deviation of the ranks — how much the scouts disagreed (higher = more disagreement)">σ</th>
+    ${d.sources.map(s=>`<th class="rot num${s.paid?' paid':''}" title="${s.name}${s.paid?' (hidden — ranges only)':''}">${s.paid?`<div>${s.name}</div>`:`<div><a href="#/board/${s.id}/${year}">${s.name}</a></div>`}</th>`).join('')}
   </tr></thead>`;
   const rangeCell = (p) => (p.rank_high==null || p.rank_low==null) ? '<span class="rank">—</span>'
     : (p.rank_high===p.rank_low ? `${p.rank_high}` : `${p.rank_high}–${p.rank_low}`);
   const body = d.players.map(p=>{
     const cells = d.sources.map(s=>{
       const v = p.ranks[s.id];
-      if (v==null) return `<td class="cell num blank">·</td>`;
+      if (v==null) return `<td class="cell num"></td>`;
       const top = (typeof v==='number' && v<=10) ? ' top' : '';
       return `<td class="cell num${s.paid?' paid':top}">${v}</td>`;
     }).join('');
     return `<tr>
       <td class="stickyc num rank">${p.avg_rank ?? '—'}</td>
-      <td class="plyr"><a onclick="location.hash='#/player/${year}/${p.pid}'">${esc(cleanName(p.player))}</a> <span class="rank">${p.pos||''}</span></td>
+      <th scope="row" class="plyr rowh"><a href="#/player/${year}/${p.pid}">${esc(cleanName(p.player))}</a> <span class="rank">${p.pos||''}</span></th>
       <td class="num">${p.pick==null?'<span class="rank">—</span>':'#'+p.pick}</td>
       <td class="num">${p.ps==null?'<span class="rank">—</span>':`<b>${fmt(p.ps)}</b>`}</td>
       <td class="${outClass(p.tier)}">${p.tier?OUT_LABEL[p.tier]:'—'}</td>
@@ -777,7 +844,7 @@ async function viewAggregate(year) {
     </tr>`;
   }).join('');
   host.innerHTML = `<div class="agg-wrap"><table class="agg">${head}<tbody>${body}</tbody></table></div>`;
-  host.appendChild($(`<p class="note">Consensus <b>#</b> = mean of every scout's rank for that player (every board feeds the mean). <b>n</b> / <b>Range</b> / <b>σ</b> summarize scout disagreement (count of boards, best–worst rank, and standard deviation). Blank = that scout didn't rank the player. Green header = clickable to that scout's full board.</p>`));
+  host.appendChild($(`<p class="note"><b>Avg</b> is the average of every scout's rank for that player. <b>n</b> / <b>Range</b> / <b>σ</b> summarize scout disagreement (count of boards, best–worst rank, and standard deviation). Blank = that scout didn't rank the player. A linked scout name opens that scout's full board.</p>`));
 
   // CSV export (B-08): derived per-player consensus + range stats + outcome only.
   // No individual scout cells (esp. paid boards) — stays within the data policy.
@@ -815,10 +882,10 @@ async function viewArchive() {
     <h2 class="section">Source archive — ${boards.length} boards across ${data.scouts.length} scouts</h2>
     <p class="lead">Every scout board in the collection, one row per class. Filter by name or source type, then click through to the graded board.</p>
     <div class="toolbar">
-      <input type="text" id="q" placeholder="Filter by scout / publication…" autocomplete="off" />
+      <input type="text" id="q" placeholder="Filter by scout / publication…" aria-label="Filter by scout or publication" autocomplete="off" />
       <label for="tf">Type</label>
       <select id="tf"><option value="">all</option>${types.map(t=>`<option value="${t}">${t.replace(/_/g,' ')}</option>`).join('')}</select>
-      <span class="rank" id="count"></span>
+      <span class="rank" id="count" role="status"></span>
     </div>
     <div id="arch"></div>`;
   const host = document.getElementById('arch');
@@ -831,9 +898,9 @@ async function viewArchive() {
     document.getElementById('count').textContent = `${rows.length} board${rows.length!==1?'s':''}`;
     host.innerHTML = '';
     const cols = [
-      { key: 'source_name', label: 'Scout / source', render: r=>`<a>${r.source_name}</a>` },
+      { key: 'source_name', label: 'Scout / source', rowHead: true, render: r=>`<a href="#/board/${r.source_id}/${r.year}">${r.source_name}</a>` },
       { key: 'source_type', label: 'Type', render: r=>`<span class="tiercell">${(r.source_type||'').replace(/_/g,' ')}</span>` },
-      { key: 'year', label: 'Class', num: true, render: r=>`<a onclick="event.stopPropagation();location.hash='#/board/${r.source_id}/${r.year}'">${r.year}</a>` },
+      { key: 'year', label: 'Class', num: true, render: r=>r.year },
     ];
     host.appendChild(rows.length ? sortableTable(cols, rows, {key:'source_name', asc:true}, r=>{ location.hash = '#/board/'+r.source_id+'/'+r.year; })
       : $('<div class="empty">No boards match that filter.</div>'));
@@ -889,7 +956,7 @@ function tipHide() { const t = document.getElementById('cx-tip'); if (t) t.style
 // board list (B-26): render the editions behind a consensus dot.
 function boardsTip(dateLabel, nBoards, boards) {
   const list = (boards||[]).map(b => `<span>${esc(b.source)}${b.is_final?' · final':''}</span>`).join(' · ');
-  return `<div class="tt-h">${esc(dateLabel)}</div><div class="tt-s"><b>${nBoards}</b> board${nBoards==1?'':'s'} fed this point${list?`:<br>${list}`:''}<br><span style="color:var(--ink-faint)">click a scout dot below to open its board</span></div>`;
+  return `<div class="tt-h">${esc(dateLabel)}</div><div class="tt-s"><b>${nBoards}</b> board${nBoards==1?'':'s'} fed this point${list?`:<br>${list}`:''}</div>`;
 }
 
 // -- B-31: dated event markers on the consensus/momentum timelines --
@@ -989,149 +1056,107 @@ const OUTCLASS = { star:'chip hit', top_contributor:'chip hit', depth:'chip dept
 const OUTNAME  = { star:'Star', top_contributor:'Top contributor', depth:'Depth', fringe:'Fringe', never_nhl:'Never NHL' };
 
 // ---- VIEW: consensus front page (B-24) ----
+const nth = n => { const r = Math.round(n), t = r % 100; return r + (t > 10 && t < 14 ? 'th' : ['th','st','nd','rd'][r % 10] || 'th'); };
+const sr = t => `<span class="sr">${t}</span>`;
+// Average rank going down is good news, so say "up" / "down" in words as well as colour.
+const moveCell = (delta) => delta == null ? '<span class="muted">new</span>'
+  : Math.abs(delta) < .05 ? `<span class="muted"><span aria-hidden="true">–</span>${sr('no change')}</span>`
+  : `<span class="${delta<0?'val-pos':'val-neg'}"><span aria-hidden="true">${delta<0?'▲':'▼'} </span>${sr(delta<0?'up ':'down ')}${Math.abs(delta).toFixed(1)}</span>`;
+
 async function viewConsensus(year) {
   const app = document.getElementById('app');
-  app.innerHTML = `<div class="empty">Loading consensus…</div>`;
   let classes = []; try { classes = await api('/api/consensus'); } catch(e) {}
-  if (!classes.length) { app.innerHTML = `<div class="crumbs"><b>Consensus</b></div><div class="empty">No consensus snapshots loaded yet.</div>`; return; }
+  if (!classes.length) { app.innerHTML = `<div class="crumbs"><b>Consensus</b></div><div class="empty">No rankings loaded yet.</div>`; return; }
   const years = classes.map(c => c.year);
   if (!year || !years.includes(+year)) year = years[0];
   const meta = classes.find(c => c.year == year);
-
+  document.title = `${year} consensus ranking · Board Battles`;
   let d; try { d = await api('/api/consensus/' + year); } catch(e) { d = null; }
-  const shape = meta.has_series ? `${meta.n_dates} snapshots` : '1 snapshot';
-  const selector = `<div class="toolbar"><label for="cyr">Draft class</label>
-    <select id="cyr">${years.map(y => { const c = classes.find(x=>x.year==y); return `<option value="${y}"${y==year?' selected':''}>${y}${c.is_future?' · tracking':''}</option>`; }).join('')}</select>
-    <span class="rank">${meta.n_players} prospects · ${meta.max_boards} boards · ${shape}</span></div>`;
 
-  app.innerHTML = `<div class="crumbs"><b>Consensus</b> — where the field's scouts agree, disagree, and move</div>
-    <h2 class="section">Consensus momentum — ${year}${meta.is_future?' · in-season tracking':''}</h2>
-    <p class="lead">Each prospect's <b>consensus rank</b> is the mean across every board that ranked him; the <b>band</b> is his best-to-worst rank across those boards — the scouts' disagreement. ${meta.has_series ? `This class has multiple dated boards, so <b>movement over time</b> is real — risers and fallers below.` : `This class has a single snapshot, so the over-time line would be a lonely dot; instead we show the <b>cross-scout consensus landscape</b>. Movement lights up as dated editions accrue (2027).`} Click any prospect for his full consensus graph.</p>
-    ${selector}
-    <div id="cbody"></div>`;
-  document.getElementById('cyr').onchange = (e) => { location.hash = '#/consensus/' + e.target.value; };
-  const body = document.getElementById('cbody');
-  if (!d) { body.innerHTML = `<div class="empty">No consensus data for ${year}.</div>`; return; }
-
-  if (d.has_series) body.appendChild(momentumSection(d, year));
-  body.appendChild(landscapeSection(d, year, meta));
-}
-
-// B-24 momentum: slope/line chart of the top prospects' consensus over the
-// dated snapshots + risers/fallers lists. Only rendered when >1 date exists.
-function momentumSection(d, year) {
-  const wrap = $(`<div class="panelbox" style="margin-bottom:16px"></div>`);
-  const dates = d.dates;
-  const topN = d.landscape.slice(0, 14);
-  const events = d.events || [];
-  const EVLANE = events.length ? 28 : 0;          // top lane for B-31 event flags
-  const W = 560, H = 300 + EVLANE, L = 44, R = 96, T = 16 + EVLANE, B = 26;
-  const iw = W - L - R, ih = H - T - B;            // ih unchanged (plot keeps its size)
-  // Scale the y-axis to the values actually drawn — each line plots consensus and,
-  // where known, its prior consensus. The best-to-worst band is NOT drawn here, so
-  // including its extremes stretched the axis to a lone worst-rank outlier and
-  // crushed every line into the top sliver of the plot.
-  const moverPrev = {}; [...d.risers, ...d.fallers].forEach(m => { if (m.prev_consensus_rank != null) moverPrev[m.pid] = m.prev_consensus_rank; });
-  const ranks = [];
-  // Real per-date values when the payload carries them (p.series, aligned to
-  // dates; null = below the coverage floor). Older payloads: prev + latest only.
-  const seriesOf = (p) => p.series ? p.series
-      : dates.map((dt, i) => i === 0 ? (moverPrev[p.pid] != null ? moverPrev[p.pid] : p.consensus_rank) : p.consensus_rank);
-  topN.forEach(p => seriesOf(p).forEach(v => { if (v != null) ranks.push(v); }));
-  let rmin = Math.max(1, Math.floor(Math.min(...ranks))), rmax = Math.ceil(Math.max(...ranks)) + 1;
-  if (rmax <= rmin) rmax = rmin + 1;
-  const x = (i) => L + (dates.length === 1 ? iw/2 : iw * i/(dates.length-1));
-  const y = (r) => T + ih * (r - rmin)/(rmax - rmin);
-  // per-prospect delta lookup for colour
-  const deltaOf = {}; [...d.risers, ...d.fallers].forEach(m => deltaOf[m.pid] = m.delta_rank);
-
-  // We need each prospect's rank at each date. Re-query isn't available client-side,
-  // so we draw from consensus + the mover's prev value where known; for the common
-  // 2-date case this is exact (prev + latest). Fall back to a flat line otherwise.
-  let lines = '';
-  const gridln = [];
-  for (let gr = rmin; gr <= rmax; gr += Math.max(1, Math.round((rmax-rmin)/5))) {
-    gridln.push(`<line class="gridln" x1="${L}" y1="${y(gr)}" x2="${L+iw}" y2="${y(gr)}"/><text class="axlab" x="${L-6}" y="${y(gr)+3}" text-anchor="end">${gr}</text>`);
+  const ranked = d ? d.landscape.filter(p => p.consensus_rank != null) : [];
+  const thin = d ? d.landscape.filter(p => p.consensus_rank == null) : [];
+  const link = p => `<a href="#/player/${year}/${p.pid}">${esc(cleanName(p.player))}</a>`;
+  let lead = '';
+  if (ranked.length) {
+    const top = ranked[0], wide = p => (p.rank_low||0) - (p.rank_high||0);
+    const split = ranked.reduce((a,b) => wide(b) > wide(a) ? b : a);
+    lead = (top.rank_low === 1 ? `<b>${link(top)} is No. 1 on every public board.</b> ` : `<b>${link(top)} leads,</b> with an average rank of ${fmt(top.consensus_rank)}. `)
+      + (wide(split) > 0 ? `The boards disagree most about ${link(split)}, ranked anywhere from ${nth(split.rank_high)} to ${nth(split.rank_low)}. ` : '')
+      + (meta.is_future && d.has_series && d.risers.length ? `The biggest riser since ${shortDate(d.dates[d.dates.length-2])} is ${link(d.risers[0])}, up ${Math.abs(d.risers[0].delta_rank).toFixed(1)} spots.` : '');
   }
-  const endLabels = [];
-  topN.forEach(p => {
-    const latest = p.consensus_rank;
-    const ser = seriesOf(p);
-    // colour by the latest step (matches the Movers list), not the whole run
-    const known = ser.map((v, i) => [v, i]).filter(([v]) => v != null);
-    const prev = known.length > 1 ? known[known.length - 2][0] : latest;
-    const dir = (latest < prev - 0.05) ? 'rise' : (latest > prev + 0.05) ? 'fall' : 'flat';
-    const pts = known.map(([v, i]) => `${x(i)},${y(v)}`).join(' ');
-    lines += `<polyline points="${pts}" fill="none" class="${dir}ln" stroke-width="1.8" opacity=".85"/>`;
-    known.forEach(([v, i]) => { lines += `<circle cx="${x(i)}" cy="${y(v)}" r="3" class="${dir}"/>`; });
-    endLabels.push({ trueY: y(latest), y: y(latest), dir, name: cleanName(p.player) });
-  });
-  // Declutter the right-edge name labels: several top prospects share a similar
-  // consensus, so their labels pile into an illegible stack. Sort by height and
-  // push overlaps apart (min 11px), keeping the stack inside the plot; a faint
-  // leader line ties each nudged label back to its line's end dot.
-  endLabels.sort((a, b) => a.y - b.y);
-  const LBLH = 11, yBot = T + ih;
-  for (let i = 1; i < endLabels.length; i++)
-    if (endLabels[i].y - endLabels[i-1].y < LBLH) endLabels[i].y = endLabels[i-1].y + LBLH;
-  const spill = endLabels.length ? endLabels[endLabels.length-1].y - yBot : 0;
-  if (spill > 0) endLabels.forEach(l => l.y -= spill);   // shift the whole stack up to fit
-  endLabels.forEach(l => {
-    if (Math.abs(l.y - l.trueY) > 2)
-      lines += `<line x1="${L+iw}" y1="${l.trueY.toFixed(1)}" x2="${L+iw+7}" y2="${l.y.toFixed(1)}" stroke="var(--line)" stroke-width="1" opacity=".55"/>`;
-    lines += `<text x="${L+iw+9}" y="${(l.y+3).toFixed(1)}" class="${l.dir}" style="font-size:10.5px">${esc(l.name)}</text>`;
-  });
-  const xlabs = dateAxisLabels(dates, x, T+ih+16);
-  const evl = eventLayer(events, dates, x, T, T + ih);   // B-31 markers
-  const ycap = `<text class="axlab" x="12" y="${(T + ih/2).toFixed(1)}" transform="rotate(-90 12 ${(T + ih/2).toFixed(1)})" text-anchor="middle">consensus rank · 1 = best</text>`;
-  const legend = `<div class="legend" style="margin-top:8px">
-      <span><i style="background:var(--hit)"></i>rose</span>
-      <span><i style="background:var(--miss)"></i>fell</span>
-      <span><i style="background:var(--ink-faint)"></i>held</span>
-      ${events.length ? `<span><i style="background:#a78bfa"></i>event marker — hover for detail</span>` : ''}</div>`;
-  const chart = `<div><div class="chart-title">Consensus over time <span class="muted">top ${topN.length} prospects · rank 1 at top</span></div>
-    <svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${gridln.join('')}${ycap}${evl.lines}${lines}${evl.labels}${xlabs}</svg>${legend}</div>`;
-
-  const moverRow = (m, cls) => `<div class="moverow ${cls}" onclick="location.hash='#/player/${year}/${m.pid}'">
-    <span class="nm">${esc(cleanName(m.player))} <span class="rank">${esc(m.pos||'')}</span></span>
-    <span class="rank" style="font-size:11px">${fmt(m.prev_consensus_rank)}→${fmt(m.consensus_rank)}</span>
-    <span class="d">${m.delta_rank<0?'▲':'▼'} ${Math.abs(m.delta_rank).toFixed(1)}</span></div>`;
-  const movers = `<div><div class="chart-title">Movers <span class="muted">since ${esc(d.dates[d.dates.length-2]||'')}</span></div>
-    <div class="movers">
-      <div class="movecol up"><div class="h">▲ Risers</div>${d.risers.length?d.risers.map(m=>moverRow(m,'up')).join(''):'<div class="rank">—</div>'}</div>
-      <div class="movecol down"><div class="h">▼ Fallers</div>${d.fallers.length?d.fallers.map(m=>moverRow(m,'down')).join(''):'<div class="rank">—</div>'}</div>
-    </div></div>`;
-  wrap.innerHTML = `<div class="cgrid">${chart}${movers}</div>`;
-  wireEventHovers(wrap, evl);   // B-31 marker hovers
-  return wrap;
+  app.innerHTML = `<div class="crumbs"><b>Consensus</b></div>
+    ${bigHead(`Where the public boards rank the ${year} class`, true)}
+    <p class="teamlead">${lead}</p>
+    <div class="toolbar" style="margin:16px 0 12px"><label for="cyr">Draft class</label>
+      <select id="cyr">${classes.map(c => `<option value="${c.year}"${c.year==year?' selected':''}>${c.year}${c.is_future?' (this season)':''}</option>`).join('')}</select></div>
+    <div id="cbody"></div>`;
+  const sel = document.getElementById('cyr');
+  sel.onchange = (e) => { location.hash = '#/consensus/' + e.target.value; };
+  const body = document.getElementById('cbody');
+  if (!ranked.length) { body.innerHTML = `<div class="empty">An average needs at least two public boards, and we have fewer than that for ${year}. <a href="#/class/${year}">See what we have for the ${year} class</a>.</div>`; return; }
+  body.appendChild(consensusTable(d, ranked, year, meta, link));
+  if (thin.length) body.appendChild($(`<p class="lead" style="margin:12px 0 0">Left out of the list because fewer than two public boards have ranked them so far: ${thin.map(link).join(', ')}.</p>`));
+  if (d.has_series) { body.appendChild(moversSection(d, link)); body.appendChild(timelineSection(d, ranked.slice(0, 8), year)); }
 }
 
-// B-24 landscape: cross-scout consensus with disagreement bands (always shown).
-function landscapeSection(d, year, meta) {
-  const wrap = $(`<div class="panelbox"></div>`);
-  const rows = d.landscape;
-  const maxLow = Math.max(...rows.map(p => p.rank_low || p.consensus_rank || 1), 1);
-  const scale = (r) => Math.max(0, Math.min(100, 100 * (r - 1) / Math.max(1, maxLow - 1)));
-  const body = rows.map(p => {
-    const hi = p.rank_high, lo = p.rank_low, c = p.consensus_rank;
-    const spanL = scale(hi), spanW = Math.max(0.6, scale(lo) - scale(hi)), cpos = scale(c);
-    const band = (hi != null && lo != null && lo > hi)
-      ? `<div class="span" style="left:${spanL}%;width:${spanW}%"></div>` : '';
-    const outc = p.tier ? ` <span class="rank" title="${OUTNAME[p.tier]||''}" style="color:var(--${p.tier==='star'?'star':(p.result_outcome==='hit'?'hit':(p.result_outcome==='miss'?'miss':'ink-faint'))})">●</span>` : '';
-    const sub = p.rank_stdev != null ? `σ${fmt(p.rank_stdev)}` : (p.n_boards===1?'1 bd':'');
-    return `<div class="rangerow" onclick="location.hash='#/player/${year}/${p.pid}'">
-      <div class="rk">${fmt(c)}</div>
-      <div class="nm">${esc(cleanName(p.player))}<small>${esc(p.pos||'')}</small>${outc}</div>
-      <div class="rbar"><div class="track"></div>${band}<div class="cons" style="left:${cpos}%" title="consensus ${fmt(c)} · best ${hi} · worst ${lo}"></div></div>
-      <div class="sg">${sub}</div>
-    </div>`;
-  }).join('');
-  wrap.innerHTML = `<div class="chart-title">Consensus landscape <span class="muted">bar = best-to-worst rank across boards · marker = consensus · top ${rows.length}</span></div>
-    <div class="rangerow" style="cursor:default;color:var(--ink-faint);font-size:10.5px;text-transform:uppercase;letter-spacing:.4px">
-      <div class="rk">#</div><div class="nm">Prospect</div><div>← better rank · worse rank →</div><div class="sg">spread</div></div>
-    ${body}
-    <p class="note">Consensus rank = mean across every board that ranked the player. The bar spans his best (highest) to worst (lowest) rank — wider = more scout disagreement. Click a prospect for his consensus graph and the boards behind it.</p>`;
-  return wrap;
+// The ranking: average rank, and how far apart the boards are.
+function consensusTable(d, ranked, year, meta, link) {
+  const max = Math.max(...ranked.map(p => p.rank_low || p.consensus_rank));
+  const X = r => 100 * (r - 1) / Math.max(1, max - 1);
+  const ticks = [1, ...[10,20,30,40,50,60,80,100,150,200].filter(t => t <= max && (max <= 60 || t % 20 === 0) && (max <= 120 || t % 50 === 0))];
+  const since = d.has_series ? shortDate(d.dates[d.dates.length-2]) : null;
+  const done = ranked.some(p => p.tier);
+  const change = p => { const s = p.series || [], a = s[s.length-2], b = s[s.length-1]; return a == null || b == null ? null : b - a; };
+  const box = $(`<div><div class="ctable-wrap" tabindex="0" role="region" aria-label="${year} ranking"><table class="ctable">
+    <caption>Top ${ranked.length} of ${meta.n_players} prospects, by average rank across up to ${meta.max_boards} boards${since ? `, as of ${shortDate(d.dates[d.dates.length-1])}` : ''}</caption>
+    <thead><tr><th scope="col" class="num"><span aria-hidden="true">#</span>${sr('Place')}</th><th scope="col">Prospect</th><th scope="col" class="num">Average rank</th>
+      <th scope="col">Best to worst rank<div class="cscale" aria-hidden="true">${ticks.map(t => `<span style="left:${X(t)}%">${t}</span>`).join('')}</div></th>
+      ${since ? `<th scope="col" class="num">Since ${since}</th>` : ''}${done ? '<th scope="col">NHL result</th>' : ''}</tr></thead>
+    <tbody>${ranked.map((p,i) => `<tr><td class="num muted">${i+1}</td>
+      <th scope="row">${link(p)} <span class="muted">${esc(p.pos||'')}</span></th>
+      <td class="num"><b>${fmt(p.consensus_rank)}</b></td>
+      <td class="crange"><div><span class="rt">${p.rank_high == null ? '—' : p.rank_high === p.rank_low ? `all ${fmt(p.rank_high,0)}` : `${fmt(p.rank_high,0)}<span aria-hidden="true">–</span>${sr(' to ')}${fmt(p.rank_low,0)}`}</span>
+        <span class="cbar" aria-hidden="true">${p.rank_high == null ? '' : `<i class="sp" style="left:${X(p.rank_high)}%;width:${X(p.rank_low)-X(p.rank_high)}%"></i>`}<i class="av" style="left:${X(p.consensus_rank)}%"></i></span></div></td>
+      ${since ? `<td class="num">${moveCell(change(p))}</td>` : ''}${done ? `<td>${esc(OUTNAME[p.tier]||'')||'<span class="muted">Too early</span>'}</td>` : ''}</tr>`).join('')}</tbody></table></div>
+    <p class="lead" style="margin:10px 0 0">The average counts every public board that ranked the prospect. A longer bar means the boards disagree more, and the bright mark is the average.${since ? ' “Since” is the change in average rank. It can move because a board changed its mind, or because a new board came out.' : ''}</p></div>`);
+  return box;
+}
+
+function moversSection(d, link) {
+  const col = (rows, title, cls, word) => `<div><h3 class="chead ${cls}"><span aria-hidden="true">${cls==='val-pos'?'▲':'▼'} </span>${title}</h3>${rows.length ? `<ul class="cmove">${rows.slice(0,6).map(m =>
+    `<li><span>${link(m)} <span class="muted">${esc(m.pos||'')}</span></span><span class="muted">${fmt(m.prev_consensus_rank)}<span aria-hidden="true"> → </span>${sr(' to ')}${fmt(m.consensus_rank)}</span><b class="${cls}">${sr(word+' ')}${Math.abs(m.delta_rank).toFixed(1)}</b></li>`).join('')}</ul>` : '<p class="muted">Nobody.</p>'}</div>`;
+  return $(`<div>${bigHead(`Biggest moves since ${shortDate(d.dates[d.dates.length-2])}`)}<div class="cmoves">${col(d.risers,'Rising','val-pos','up')}${col(d.fallers,'Falling','val-neg','down')}</div></div>`);
+}
+
+// Average rank over the season for the top few, spaced by real dates. The same
+// numbers are in a table underneath, so nothing depends on seeing or hovering the chart.
+function timelineSection(d, top, year) {
+  const dates = d.dates, T0 = _evT(dates[0]), T1 = _evT(dates[dates.length-1]);
+  const phone = innerWidth < 640, W = phone ? 340 : 900, H = phone ? 330 : 340, L = 30, R = phone ? 112 : 170, T = 34, B = 28, iw = W-L-R, ih = H-T-B;
+  const rows = top.map(p => ({ name:cleanName(p.player), pid:p.pid, s:p.series || dates.map(() => null) })).filter(r => r.s.some(v => v != null));
+  if (!rows.length) return $('<div></div>');
+  const max = Math.ceil(Math.max(...rows.flatMap(r => r.s.filter(v => v != null))));
+  const x = i => L + iw * (_evT(dates[i]) - T0) / Math.max(1, T1 - T0), y = v => T + ih * (v-1) / Math.max(1, max-1);
+  const step = max > 24 ? 10 : max > 10 ? 5 : 2, grid = [1]; for (let v = step === 2 ? 3 : step; v <= max; v += step) grid.push(v);
+  const CL = ['#4ea1ff','#fbbf24','#34d399','#f472b6','#c4b5fd','#fb923c','#5eead4','#e8ebf0'];
+  const ends = rows.map((r,i) => { const k = r.s.map((v,j) => [v,j]).filter(([v]) => v != null); return { r, i, k, y0:y(k[k.length-1][0]), y:y(k[k.length-1][0]) }; }).sort((a,b) => a.y-b.y);
+  for (let i = 1; i < ends.length; i++) ends[i].y = Math.max(ends[i].y, ends[i-1].y + 15);
+  const spill = ends[ends.length-1].y - (T+ih); if (spill > 0) for (let i = ends.length-1, lim = T+ih; i >= 0; i--, lim -= 15) ends[i].y = Math.min(ends[i].y, lim);
+  const surname = n => phone ? n.split(' ').slice(1).join(' ') || n : n;
+  const evs = (d.events||[]).map(ev => ({ ev, x:eventX(ev.event_date, dates, x) })).filter(e => e.x != null);
+  const box = $(`<div>${bigHead('How the top of the class got here')}
+    <p class="lead">Average rank on each date the rankings changed. No. 1 is at the top.</p>
+    <div class="panelbox"><svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Line chart of average rank for the top ${rows.length} prospects in the ${year} class, ${shortDate(dates[0])} to ${shortDate(dates[dates.length-1])}. The table below it has the same numbers.">
+      ${grid.map(v => `<line class="gridln" x1="${L}" y1="${y(v)}" x2="${L+iw}" y2="${y(v)}"/><text class="axlab" x="${L-8}" y="${y(v)+4}" text-anchor="end">${v}</text>`).join('')}
+      ${evs.map((e,i) => `<line x1="${e.x}" y1="${T-8}" x2="${e.x}" y2="${T+ih}" stroke="var(--ink-faint)" stroke-dasharray="3 3"/><text class="axlab" x="${e.x}" y="${T-14}" text-anchor="middle">${String.fromCharCode(65+i)}</text>`).join('')}
+      ${ends.map(e => `<polyline points="${e.k.map(([v,j]) => `${x(j)},${y(v)}`).join(' ')}" fill="none" stroke="${CL[e.i]}" stroke-width="2"/>${e.k.map(([v,j]) => `<circle cx="${x(j)}" cy="${y(v)}" r="2.6" fill="${CL[e.i]}"/>`).join('')}
+        <line x1="${L+iw+3}" y1="${e.y0}" x2="${L+iw+13}" y2="${e.y}" stroke="${CL[e.i]}"/><text x="${L+iw+17}" y="${e.y+4}" style="fill:${CL[e.i]};font-size:12px">${esc(surname(e.r.name))}</text>`).join('')}
+      ${dateAxisLabels(dates, x, T+ih+20, 48)}</svg>
+      ${evs.length ? `<p class="lead" style="margin:8px 0 0">${evs.map((e,i) => `<b>${String.fromCharCode(65+i)}</b>: ${esc(e.ev.label)}, ${shortDate(e.ev.event_date)}`).join('. ')}.</p>` : ''}
+      <details class="cdata"><summary>Show these numbers as a table</summary><div class="ctable-wrap" tabindex="0" role="region" aria-label="Average rank by date"><table class="ctable"><caption class="sr">Average rank by date</caption>
+        <thead><tr><th scope="col">Prospect</th>${dates.map(t => `<th scope="col" class="num">${shortDate(t)}</th>`).join('')}</tr></thead>
+        <tbody>${rows.map(r => `<tr><th scope="row">${esc(r.name)}</th>${r.s.map(v => `<td class="num">${v == null ? `<span aria-hidden="true">–</span>${sr('not enough boards')}` : fmt(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details></div></div>`);
+  return box;
 }
 
 // ---- VIEW: per-player consensus graph (B-25) + dot drill-down (B-26) ----
@@ -1165,7 +1190,7 @@ function playerVitalsCard(d, year) {
     <div class="mugbox">${sp.consensus_rank != null ? `<div class="rankbadge"><span class="rl">Consensus</span><span class="rv">${fmt(sp.consensus_rank)}</span></div>` : ''}
       <div class="muginit">${esc(initials.toUpperCase())}</div></div>
     <div class="body">
-      <div class="pname">${esc(first)}<b>${esc(last)}</b></div>
+      <h2 class="pname">${esc(first)} <b>${esc(last)}</b></h2>
       <div class="vitals">
         ${vi('Position', esc(p.position || '—'))}
         ${vi('Shoots', b.shoots ? esc(b.shoots === 'L' ? 'Left' : b.shoots === 'R' ? 'Right' : b.shoots) : null)}
@@ -1259,7 +1284,7 @@ async function viewPlayer(year, pid) {
         <div id="pcharts"></div>
         <h2 class="section">NHL seasons — regular season, year by year</h2>
         <div id="pseasons"></div>
-        <h2 class="section">Every board — how each scout ranked him</h2>
+        <h2 class="section">Every board that ranked this player</h2>
         <div id="scoutlist"></div>
       </div>
     </div>`;
@@ -1306,16 +1331,17 @@ function playerTimeChart(d, year) {
   const dots = ok.map(i => `<circle class="cdot" data-i="${i}" cx="${x(i)}" cy="${y(s[i].consensus_rank)}" r="4.5"/>`).join('');
   const xlabs = dateAxisLabels(s.map(pt => pt.as_of_date), x, T+ih+16);
   const evl = eventLayer(events, s.map(pt => pt.as_of_date), x, T, T + ih);   // B-31 markers
-  const evNote = events.length ? ` · <span style="color:#a78bfa">markers = key events (hover)</span>` : '';
   const ycap = `<text class="axlab" x="12" y="${(T + ih/2).toFixed(1)}" transform="rotate(-90 12 ${(T + ih/2).toFixed(1)})" text-anchor="middle">consensus rank · 1 = best</text>`;
-  wrap.innerHTML = `<div class="chart-title">Where the scouts had him — over time <span class="muted">line = consensus rank at each dated board · shaded = best-to-worst band · rank 1 at top${evNote}</span></div>
-    <svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${grid.join('')}${ycap}${evl.lines}${bandPath}${line}${dots}${evl.labels}${xlabs}</svg>`;
+  wrap.innerHTML = `<div class="chart-title">Average rank over time <span class="muted">line = average rank · shaded = best to worst · No. 1 is at the top</span></div>
+    <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Line chart of this player's average rank by date. The table below it has the same numbers.">${grid.join('')}${ycap}${evl.lines}${bandPath}${line}${dots}${evl.labels}${xlabs}</svg>
+    ${events.length ? `<p class="lead" style="margin:8px 0 0">Marked dates: ${events.map(e => `${esc(e.label)}, ${shortDate(e.event_date)}`).join('; ')}.</p>` : ''}
+    <details class="cdata"><summary>Show these numbers as a table</summary><div class="table-wrap"><table><thead><tr><th>Date</th><th class="num">Average</th><th class="num">Best</th><th class="num">Worst</th><th>Boards</th></tr></thead>
+      <tbody>${ok.map(i => s[i]).map(pt => `<tr><th scope="row" class="rowh">${esc(pt.as_of_date)}</th><td class="num">${fmt(pt.consensus_rank)}</td><td class="num">${pt.rank_high ?? '—'}</td><td class="num">${pt.rank_low ?? '—'}</td><td style="white-space:normal;min-width:220px">${(pt.boards||[]).map(b => esc(b.source)).join(', ') || pt.n_boards}</td></tr>`).join('')}</tbody></table></div></details>`;
   // B-26: dot hover shows the boards behind the point
   wrap.querySelectorAll('.cdot').forEach(el => {
     const pt = s[+el.dataset.i];
     el.addEventListener('mousemove', (ev) => tipShow(boardsTip(`As of ${pt.as_of_date}`, pt.n_boards, pt.boards), ev));
     el.addEventListener('mouseleave', tipHide);
-    el.addEventListener('click', () => { location.hash = '#/aggregate/' + year; });
   });
   wireEventHovers(wrap, evl);   // B-31 marker hovers
   return wrap;
@@ -1344,9 +1370,9 @@ function playerSpreadChart(d, year, hasTimeline) {
   if (sp.consensus_rank != null) g += `<line class="consmark" x1="${x(sp.consensus_rank)}" y1="${T-8}" x2="${x(sp.consensus_rank)}" y2="${axisY}"/><text x="${x(sp.consensus_rank)}" y="${T-11}" text-anchor="${x(sp.consensus_rank) < L + 40 ? 'start' : x(sp.consensus_rank) > L + iw - 40 ? 'end' : 'middle'}" style="fill:var(--accent);font-size:10px;font-weight:700">consensus ${fmt(sp.consensus_rank)}</text>`;
   // scout dots (clickable → board)
   const dots = pub.map((s,i) => `<circle class="sdot pub" data-k="p${i}" cx="${x(s.rank)}" cy="${axisY - 8 - s._stack*dotStep}" r="4"/>`).join('');
-  const spreadTitle = hasTimeline ? 'Range of scout opinion' : 'Where the scouts had him';
-  wrap.innerHTML = `<div class="chart-title">${spreadTitle} <span class="muted">each dot = one board's rank · click to open it</span></div>
-    <svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${g}${dots}</svg>`;
+  const spreadTitle = hasTimeline ? 'Range of scout opinion' : 'How the boards ranked this player';
+  wrap.innerHTML = `<div class="chart-title">${spreadTitle} <span class="muted">each dot = one board · every board is listed below</span></div>
+    <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Dot plot of ${pub.length} board rankings, from ${sp.rank_high ?? '—'} to ${sp.rank_low ?? '—'}, average ${fmt(sp.consensus_rank)}. Every board is listed in the table below.">${g}${dots}</svg>`;
   // B-26 interactions
   wrap.querySelectorAll('.sdot.pub').forEach(el => {
     const s = pub[+el.dataset.k.slice(1)];
@@ -1359,14 +1385,13 @@ function playerSpreadChart(d, year, hasTimeline) {
 
 // B-26: the full chronological/sorted board list — every row opens that board.
 function scoutListTable(d, year) {
-  const rows = d.scouts.map(s => `<tr class="clickrow scoutlist-row" onclick="location.hash='#/board/${s.source_id}/${year}'">
-    <td>${esc(s.source)}</td>
+  const rows = d.scouts.map(s => `<tr class="scoutlist-row">
+    <th scope="row" class="rowh"><a href="#/board/${s.source_id}/${year}">${esc(s.source)}</a></th>
     <td class="num">${s.rank ?? '—'}</td>
     <td>${esc(s.edition_label||'—')}${s.is_final?' · final':''}</td>
-    <td>${esc(s.type||'')}</td>
-    <td><a onclick="event.stopPropagation();location.hash='#/board/${s.source_id}/${year}'">open ↗</a></td></tr>`).join('');
+    <td>${esc((s.type||'').replace(/_/g,' '))}</td></tr>`).join('');
   const wrap = $(`<div class="table-wrap"><table>
-    <thead><tr><th>Scout / board</th><th class="num">Rank</th><th>Edition</th><th>Type</th><th>Board</th></tr></thead>
+    <thead><tr><th>Scout / board</th><th class="num">Rank</th><th>Edition</th><th>Type</th></tr></thead>
     <tbody>${rows}</tbody></table></div>`);
   return wrap;
 }
@@ -1378,96 +1403,311 @@ function scoutListTable(d, year) {
 // drafting value over slot is noisy — grades are doorways, not verdicts.
 // =====================================================================
 const signed = (n, d=2) => (n===null||n===undefined) ? '—' : (n>0?'+':'') + Number(n).toFixed(d);
-const QUAD_META = {
-  independent:  { label:'Independent scouting', blurb:'goes off-board and finds value' },
-  board_right:  { label:'The board was right',  blurb:'drafts to consensus and still beats slot' },
-  overthinking: { label:'Overthinking it',      blurb:'deviates, but the reaches miss' },
-  field_misses: { label:"The field's misses",   blurb:'drafts to consensus and lands under slot' },
-};
+// A team's result is only called good or bad when its 95% range clears the league average.
+const teamVerdict = (t) => !t.value_sig ? '' : (t.value_side === 'value' ? 'up' : 'down');
+const pickLink = (p) => `<a href="#/player/${p.yr}/${p.pid}">${mdName(p.player)}</a>`;
 
-function teamSparkline(trend) {
-  const pts = (trend||[]).filter(t => t.value_mean != null);
-  if (pts.length < 2) return '<span class="muted">—</span>';
-  const vs = pts.map(t => t.value_mean);
-  const lo = Math.min(0, ...vs), hi = Math.max(0, ...vs), W=74, H=20, pad=3;
-  const x = i => pad + (W-2*pad)*i/(pts.length-1);
-  const y = v => H-pad - (H-2*pad)*(v-lo)/((hi-lo)||1);
-  const line = pts.map((t,i) => `${x(i).toFixed(1)},${y(t.value_mean).toFixed(1)}`).join(' ');
-  const last = vs[vs.length-1], col = last>0?'var(--hit)':(last<0?'var(--miss)':'var(--ink-faint)');
-  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="vertical-align:middle" aria-hidden="true">`
-    + `<line x1="${pad}" y1="${y(0).toFixed(1)}" x2="${W-pad}" y2="${y(0).toFixed(1)}" stroke="var(--line)" stroke-width="1"/>`
-    + `<polyline points="${line}" fill="none" stroke="${col}" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
+// Scatter: distance from consensus (x) against value gained per pick (y).
+// Labels are placed around their dots so none overlap; a thin line ties a label
+// back to its dot when it had to move away. Dots never move.
+function teamScatter(data) {
+  const f = data.field || {};
+  const teams = (data.teams||[]).filter(t => t.value_mean != null && t.mad != null);
+  if (teams.length < 2 || f.mad_divider == null) return null;
+  const wrap = $(`<div class="panelbox"></div>`);
+  function draw(narrow) {
+    const W = narrow ? 380 : 900, H = narrow ? 430 : 460, L = 40, R = 14, T = 14, B = 44, iw = W-L-R, ih = H-T-B;
+    const ext = (vs, pad) => { const lo = Math.min(...vs), hi = Math.max(...vs), p = (hi-lo)*pad || 1; return [lo-p, hi+p]; };
+    const [xmin, xmax] = ext(teams.map(t=>t.mad), .08), [ymin, ymax] = ext([0, ...teams.map(t=>t.value_mean)], .12);
+    const x = v => L + iw*(v-xmin)/(xmax-xmin), y = v => T + ih*(ymax-v)/(ymax-ymin);
+    const ticks = (lo, hi, n) => { const raw = (hi-lo)/n, m = 10**Math.floor(Math.log10(raw)), st = [1,2,5,10].map(k=>k*m).find(k=>k>=raw), out = [];
+      for (let v = Math.ceil(lo/st)*st; v <= hi; v += st) out.push(+v.toFixed(6)); return out; };
+    const xd = x(f.mad_divider), yd = y(0);
+    let g = '';
+    ticks(ymin, ymax, 5).forEach(v => { g += `<line class="gridln" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" opacity="${v===0?1:.45}"/><text class="axlab" x="${L-6}" y="${y(v)+4}" text-anchor="end">${v>0?'+':''}${v}</text>`; });
+    ticks(xmin, xmax, narrow?4:7).forEach(v => { g += `<text class="axlab" x="${x(v)}" y="${H-B+17}" text-anchor="middle">${v}</text>`; });
+    g += `<line class="divider" x1="${xd}" x2="${xd}" y1="${T}" y2="${H-B}"/><text class="axlab" x="${xd+5}" y="${T+9}" font-size="10">middle team</text>`;
+    g += `<text class="axlab" x="${L}" y="${H-5}">← closer to consensus</text><text class="axlab" x="${W-R}" y="${H-5}" text-anchor="end">further from consensus →</text>`;
+    const pts = teams.map(t => ({ t, x: x(t.mad), y: y(t.value_mean) }));
+    const boxes = pts.map(p => [p.x-6, p.y-6, p.x+6, p.y+6]);
+    boxes.push([xd, T, xd+66, T+13]);
+    const hit = (b) => b[0] < L || b[2] > W-R || b[1] < T || b[3] > H-B || boxes.some(o => b[0]<o[2] && b[2]>o[0] && b[1]<o[3] && b[3]>o[1]);
+    const crowd = (p) => pts.filter(q => Math.hypot(q.x-p.x, q.y-p.y) < 34).length;
+    let labels = '';
+    [...pts].sort((a,b) => crowd(a)-crowd(b)).forEach(p => {
+      const w = 23, h = 11;
+      search: for (const d of [8, 14, 22, 32, 44]) {
+        for (const ang of [0, 180, 270, 90, 315, 45, 225, 135]) {
+          const c = Math.cos(ang*Math.PI/180), sn = Math.sin(ang*Math.PI/180);
+          const cx = p.x + c*(d+w/2), cy = p.y + sn*(d+h/2), b = [cx-w/2, cy-h/2, cx+w/2, cy+h/2];
+          if (hit(b)) continue;
+          boxes.push(b);
+          if (d > 8) labels += `<line class="tlead" x1="${p.x+c*6}" y1="${p.y+sn*6}" x2="${p.x+c*(d-1)}" y2="${p.y+sn*(d-1)}"/>`;
+          labels += `<text class="tlab" data-k="${p.t.key}" x="${cx}" y="${cy+3.5}" text-anchor="middle">${esc(p.t.tricode)}</text>`;
+          break search;
+        }
+      }
+    });
+    const COL = { up:'var(--hit)', down:'var(--miss)', '':'var(--accent)' };
+    const dots = pts.map(p => `<circle class="tdot" data-k="${p.t.key}" cx="${p.x}" cy="${p.y}" r="5" fill="${COL[teamVerdict(p.t)]}"/>`).join('');
+    wrap.innerHTML = `<div class="chart-title" style="text-transform:none;letter-spacing:0;font-size:12px">Value gained per pick (Point Shares) by average distance from consensus (draft slots)</div>`
+      + `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Scatter of ${teams.length} teams: distance from consensus against value gained per pick">${g}${labels}${dots}</svg>`;
+    wrap.querySelectorAll('[data-k]').forEach(el => {
+      const t = teams.find(q => q.key === el.dataset.k);
+      el.addEventListener('mousemove', ev => tipShow(`<div class="tt-h">${esc(t.name)}</div><div class="tt-s"><b>${signed(t.value_mean)}</b> per pick${t.value_ci&&t.value_ci.lo!=null?` (95% range ${signed(t.value_ci.lo,1)} to ${signed(t.value_ci.hi,1)})`:''}<br><b>${fmt(t.mad,1)}</b> slots from consensus on average</div>`, ev));
+      el.addEventListener('mouseleave', tipHide);
+      el.addEventListener('click', () => { tipHide(); location.hash = '#/team/'+t.key; });
+    });
+  }
+  const mq = window.matchMedia('(max-width: 640px)');
+  draw(mq.matches);
+  mq.onchange = () => { if (wrap.isConnected) draw(mq.matches); };
+  return wrap;
 }
 
-// The hero: a four-quadrant scatter. x = mean |deviation| from consensus
-// (chalk→contrarian), y = mean value found over slot. Value CI drawn as a faint
-// whisker; dots dim when the CI doesn't clear the value divider (not a confident read).
-function teamQuadrantChart(data) {
-  const f = data.field || {};
-  const teams = (data.teams||[]).filter(t => t.value_mean != null && t.mad != null && t.quadrant);
-  const wrap = $(`<div class="panelbox" style="margin-bottom:18px"></div>`);
-  if (teams.length < 2 || f.mad_divider == null) {
-    wrap.innerHTML = `<div class="chart-title">Value found × consensus adherence</div>`
-      + `<div class="empty" style="padding:22px">Both axes need a matured class with consensus boards. `
-      + `Pick <b>All years</b> or a class in ${data.value_years&&data.value_years.length?data.value_years[0]:'2016'}–${(data.consensus_years||[]).slice(-1)[0]||'2023'} to see the quadrant.</div>`;
-    return wrap;
-  }
-  // domains (pad; force the dividers into view)
-  const cis = teams.flatMap(t => t.value_ci ? [t.value_ci.lo, t.value_ci.hi] : [t.value_mean]).filter(v=>v!=null);
-  let ymin = Math.min(0, ...teams.map(t=>t.value_mean), ...cis);
-  let ymax = Math.max(0, ...teams.map(t=>t.value_mean), ...cis);
-  let xmin = Math.min(...teams.map(t=>t.mad)), xmax = Math.max(...teams.map(t=>t.mad));
-  const yp = (ymax-ymin)*0.08 || 1, xp = (xmax-xmin)*0.08 || 1;
-  ymin-=yp; ymax+=yp; xmin-=xp; xmax+=xp;
-  const W=720, H=480, L=46, R=16, T=30, B=48, iw=W-L-R, ih=H-T-B;
-  const x = v => L + iw*(v-xmin)/((xmax-xmin)||1);
-  const y = v => T + ih*(ymax-v)/((ymax-ymin)||1);
-  const xd = x(f.mad_divider), yd = y(0);
-  const COL = { independent:'var(--hit)', board_right:'var(--accent)', overthinking:'var(--miss)', field_misses:'var(--depth)' };
-  let g = '';
-  // quadrant fills
-  g += `<rect class="qfill-independent" x="${xd}" y="${T}" width="${W-R-xd}" height="${yd-T}"/>`;
-  g += `<rect class="qfill-board_right" x="${L}" y="${T}" width="${xd-L}" height="${yd-T}"/>`;
-  g += `<rect class="qfill-overthinking" x="${xd}" y="${yd}" width="${W-R-xd}" height="${H-B-yd}"/>`;
-  g += `<rect class="qfill-field_misses" x="${L}" y="${yd}" width="${xd-L}" height="${H-B-yd}"/>`;
-  // corner labels
-  g += `<text class="qlabel" x="${W-R-6}" y="${T+14}" text-anchor="end">Independent scouting</text>`;
-  g += `<text class="qlabel" x="${L+6}" y="${T+14}">The board was right</text>`;
-  g += `<text class="qlabel" x="${W-R-6}" y="${H-B-6}" text-anchor="end">Overthinking it</text>`;
-  g += `<text class="qlabel" x="${L+6}" y="${H-B-6}">The field's misses</text>`;
-  // dividers
-  g += `<line class="divider" x1="${xd}" y1="${T}" x2="${xd}" y2="${H-B}"/>`;
-  g += `<line class="divider" x1="${L}" y1="${yd}" x2="${W-R}" y2="${yd}"/>`;
-  // axes frame + a couple ticks
-  g += `<line class="gridln" x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}"/><line class="gridln" x1="${L}" y1="${T}" x2="${L}" y2="${H-B}"/>`;
-  g += `<text class="axlab" x="${L}" y="${y(0)-4}" >slot par (0)</text>`;
-  // whiskers (value CI)
-  teams.forEach(t => { if (t.value_ci && t.value_ci.lo!=null) g += `<line class="whisk" x1="${x(t.mad).toFixed(1)}" y1="${y(t.value_ci.hi).toFixed(1)}" x2="${x(t.mad).toFixed(1)}" y2="${y(t.value_ci.lo).toFixed(1)}"/>`; });
-  // dots + labels
-  const dots = teams.map((t,i) => {
-    const dim = t.value_sig ? '' : ' dim';
-    return `<circle class="tdot${dim}" data-i="${i}" cx="${x(t.mad).toFixed(1)}" cy="${y(t.value_mean).toFixed(1)}" r="5.5" fill="${COL[t.quadrant]}"/>`
-      + `<text class="tlab" data-i="${i}" x="${(x(t.mad)+8).toFixed(1)}" y="${(y(t.value_mean)+3).toFixed(1)}">${esc(t.tricode)}</text>`;
-  }).join('');
-  // axis captions
-  const caps = `<text class="axlab" x="${L}" y="${H-14}">← drafts to consensus (chalk)</text>`
-    + `<text class="axlab" x="${W-R}" y="${H-14}" text-anchor="end">goes off-board (contrarian) →</text>`
-    + `<text class="axlab" x="14" y="${(T+ih/2).toFixed(1)}" transform="rotate(-90 14 ${(T+ih/2).toFixed(1)})" text-anchor="middle">value found over slot ↑</text>`;
-  wrap.innerHTML = `<div class="chart-title">Value found × consensus adherence <span class="muted">${data.year?data.year:'all classes'} · dot = franchise · faint bar = 95% band · dim = band doesn't clear par</span></div>`
-    + `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${g}${caps}${dots}</svg>`;
-  const openTeam = (t) => { location.hash = '#/team/'+t.key; };
-  wrap.querySelectorAll('.tdot, .tlab').forEach(el => {
-    const t = teams[+el.dataset.i];
-    el.addEventListener('mousemove', ev => tipShow(
-      `<div class="tt-h">${esc(t.name)}</div><div class="tt-s">`
-      + `value found <b>${signed(t.value_mean)}</b>/pick <span style="color:var(--ink-faint)">(95% ${t.value_ci&&t.value_ci.lo!=null?signed(t.value_ci.lo)+' … '+signed(t.value_ci.hi):'n/a'})</span><br>`
-      + `off-board <b>${fmt(t.mad,1)}</b> slots · lean ${signed(t.dev_mean,1)} ${t.dev_mean>0?'(patient)':'(reaches)'}<br>`
-      + `<b>${esc(t.quadrant_label)}</b> — ${esc((QUAD_META[t.quadrant]||{}).blurb||'')}<br>`
-      + `<span style="color:var(--ink-faint)">value rank ${t.value_rank}/${data.n_teams} · click to open</span></div>`, ev));
-    el.addEventListener('mouseleave', tipHide);
-    el.addEventListener('click', () => openTeam(t));
+// Ranked rows on one shared scale.
+function teamRanking(data, rows, byValue) {
+  const box = $(`<div class="panelbox" style="padding:10px 0 0"></div>`);
+  const m = Math.max(...rows.map(t => Math.abs(t.value_mean||0)), .1);
+  const ci = Math.max(...rows.flatMap(t => t.value_ci&&t.value_ci.lo!=null ? [Math.abs(t.value_ci.lo), Math.abs(t.value_ci.hi)] : [0]));
+  const lim = Math.max(m*1.1, Math.min(ci, m*3)), madMax = Math.max(...rows.map(t => t.mad||0), 1);
+  const X = byValue ? (v => 50 + 50*Math.max(-1, Math.min(1, v/lim))) : (v => 100*v/madMax);
+  const step = [.5,1,2,3,5,10,20,50].find(k => k >= lim/2.2) || 50;
+  const scale = byValue ? [-2*step,-step,0,step,2*step].filter(v => Math.abs(v) <= lim) : [];
+  box.appendChild($(`<div class="trow th${byValue?'':' noscale'}"><span class="n">#</span><span>Team</span>
+    <div class="tscale">${byValue ? scale.map(v => `<span style="left:${X(v)}%">${v>0?'+':''}${v}</span>`).join('') : ''}</div>
+    <span class="n">${byValue?'Per pick':'Slots'}</span><span>${byValue?'Best pick (value gained)':''}</span><span class="n ob">${byValue?'Slots from consensus':''}</span></div>`));
+  rows.forEach((t, i) => {
+    const v = byValue ? t.value_mean : t.mad, c = byValue && !data.year ? teamVerdict(t) : '', b = t.best_pick;
+    let band = '';
+    if (v != null && byValue) {
+      const lo = t.value_ci&&t.value_ci.lo!=null ? X(t.value_ci.lo) : null, hi = lo!=null ? X(t.value_ci.hi) : null;
+      band = `<i class="zero" style="left:${X((data.field||{}).value_field_mean||0)}%"></i>${lo!=null?`<i class="bar" style="left:${lo}%;width:${hi-lo}%"></i>`:''}<i class="pt" style="left:${X(v)}%"></i>`;
+    } else if (v != null) band = `<i class="bar" style="left:0;width:${X(v)}%;background:var(--accent)"></i>`;
+    const row = $(`<div class="trow team"><span class="n rk">${(byValue ? t.value_rank : t.contrarian_rank) ?? '—'}</span>
+      <a class="nm" href="#/team/${t.key}">${esc(t.name)}</a>
+      <div class="tband ${c}">${band}</div>
+      <span class="n v ${c==='up'?'val-pos':c==='down'?'val-neg':''}">${v==null?'—':byValue?signed(v):fmt(v,1)}</span>
+      <span class="bp">${byValue&&b&&b.delta>0?`${pickLink(b)} ${signed(b.delta,0)} <span class="muted">#${b.pick}, ${b.yr}</span>`:''}</span>
+      <span class="n ob muted">${byValue?fmt(t.mad,1):''}</span></div>`);
+    row.onclick = (e) => { if (!e.target.closest('a')) location.hash = '#/team/'+t.key; };
+    box.appendChild(row);
   });
-  return wrap;
+  if (!rows.length) box.appendChild($(`<div class="empty">No team matches that name.</div>`));
+  return box;
+}
+
+const listNames = (ts) => ts.map(t => esc(t.name)).join(ts.length === 2 ? ' and ' : ', ');
+
+// Rows with a dot and its 95% range on one shared scale. Used wherever things are
+// compared with a middle line (0, or 100% of what the NHL found).
+function rangeRows(rows, o) {
+  const X = v => Math.max(0, Math.min(100, 100*(v-o.min)/(o.max-o.min)));
+  const box = $(`<div class="panelbox ${o.cls||''}" style="padding:10px 0 0"></div>`);
+  box.appendChild($(`<div class="trow th"><span class="n">${o.head[0]}</span><span>${o.head[1]}</span>
+    <div class="tscale">${o.ticks.map(v => `<span style="left:${X(v)}%">${o.tick(v)}</span>`).join('')}</div>
+    <span class="n">${o.head[2]}</span><span>${o.head[3]}</span><span class="n ob">${o.head[4]}</span></div>`));
+  rows.forEach(r => {
+    const c = r.cls != null ? r.cls : r.lo == null ? '' : r.lo > o.mid ? 'up' : r.hi < o.mid ? 'down' : '';
+    const row = $(`<div class="trow team"><span class="n rk">${r.rank ?? ''}</span>${r.href ? `<a class="nm" href="${r.href}">${r.name}</a>` : `<span class="nm">${r.name}</span>`}
+      <div class="tband ${c}"><i class="zero" style="left:${X(o.mid)}%"></i>${r.lo==null?'':`<i class="bar" style="left:${X(r.lo)}%;width:${X(r.hi)-X(r.lo)}%"></i>`}${r.v==null?'':`<i class="pt" style="left:${X(r.v)}%"></i>`}</div>
+      <span class="n v ${/up/.test(c)?'val-pos':/down/.test(c)?'val-neg':''}">${o.show(r.v)}</span>
+      <span class="bp">${r.note||''}</span><span class="n ob muted">${r.end ?? ''}</span></div>`);
+    if (r.href) row.onclick = (e) => { if (!e.target.closest('a')) location.hash = r.href; };
+    else row.style.cursor = 'default';
+    box.appendChild(row);
+  });
+  if (!rows.length) box.appendChild($(`<div class="empty">Nothing matches that name.</div>`));
+  return box;
+}
+const bigHead = (t, first) => `<h2 class="section" style="text-transform:none;letter-spacing:0;font-size:${first?22:18}px;color:var(--ink);margin:${first?'0 0 10px':'38px 0 8px'}">${t}</h2>`;
+const share = v => Math.round(v*100) + '%';
+const ACCESS = { public:'Free', paywalled:'Paid', partial:'Partly free' };
+
+// ---- VIEW: are public boards worth reading, and which? ----
+async function viewWorth() {
+  const app = document.getElementById('app');
+  let d; try { d = await api('/api/worth'); } catch(e) { d = null; }
+  if (!d) { app.innerHTML = `<div class="empty">No draft class with boards has matured yet.</div>`; return; }
+  const y0 = d.years[0], y1 = d.years.slice(-1)[0], C = Object.fromEntries(d.consensus.map(c => [c.n, c]));
+  const B = d.boards, ranked = B.rows.filter(r => r.ranked), F = d.teams.field;
+  const r1 = C[31], deep = C[90], good = r1.share >= .9 && deep.share >= .9;
+  const clear = ranked.filter(r => r.edge.lo > 0), top = clear[0];
+  const boardLink = r => `<a href="#/scout/${r.source_id}">${esc(r.name)}</a>`;
+  const later = deep.hi < 1 ? `Later on, teams pull slightly ahead: the boards' top 90 found ${share(deep.share)}.` : `The boards' top 90 found ${share(deep.share)}.`;
+
+  let which;
+  if (top) {
+    const survey = /McKenzie/.test(top.name) ? ` His list is built from a survey of NHL scouts, so it's the closest thing to reading the league's own board.` : '';
+    const ac = (ACCESS[top.access]||'').toLowerCase();
+    which = `${boardLink(top)}. ${ac==='free'?"It's free, and it":'It'} beat the average board in ${top.years_above===top.n?`all ${top.n}`:`${top.years_above} of ${top.n}`} classes at finding good players`
+      + (top.draft_edge > 0 ? `, and in ${top.draft_years_above===top.draft_n?`all ${top.draft_n}`:`${top.draft_years_above} of ${top.draft_n}`} at predicting who goes where` : '') + `.${survey} `
+      + (clear.length === 1 ? `It's the only board we can clearly separate from the pack.${ranked[0] !== top ? ` ${boardLink(ranked[0])} averages slightly higher, but its results vary too much to be sure.` : ''}` : `Also clearly above the pack: ${clear.slice(1).map(boardLink).join(', ')}.`);
+  } else which = `No single board is clearly better than the rest at finding good players.`;
+  const rv = B.repeat_value, rd = B.repeat_draft;
+  const chase = !rv || !rd ? '' : `Don't chase last year's winner. ` + (rd.r - rv.r > .2
+      ? `Boards that predict the draft order well tend to do it again the next year (correlation ${fmt(rd.r,2)}), but a good year at spotting talent says little about the next one (${fmt(rv.r,2)}).`
+      : `Correlation from one year to the next is ${fmt(rd.r,2)} for predicting the draft and ${fmt(rv.r,2)} for spotting talent.`);
+
+  app.innerHTML = `<div class="crumbs"><b>Worth reading?</b></div>
+    ${bigHead('Are public draft boards worth reading?', true)}
+    <p class="teamlead">${good ? '<b>Yes.</b> ' : ''}Take the average of the public boards, ignore every NHL team, and your top 31 players would have produced ${share(r1.share)} of the value the real first 31 picks did. ${later}</p>
+    <div id="wq1" style="margin-top:16px"></div>
+    <p class="lead" style="margin-top:12px">Value is <b>Point Shares</b>, an estimate of a player's contribution to his team's standings points. The dot is the boards' value as a share of what the NHL's picks found; the bar is the 95% range. Covers ${d.n_boards} boards from the ${y0}–${y1} drafts, and the newest classes still have growing to do. Board slots spent on undrafted players count as zero.</p>
+    ${bigHead('Which ones are most worth reading?')}
+    <p class="teamlead">${which}</p><p class="teamlead" style="color:var(--ink-dim)">${chase}</p>
+    <div class="toolbar" style="margin:16px 0 12px"><span class="fld"><label for="wsort">Sort by</label><select id="wsort"><option value="value">Finding good players</option><option value="draft">Predicting the draft</option></select></span>
+      <span class="fld"><label for="wacc">Show</label><select id="wacc"><option value="">All boards</option><option value="public">Free only</option></select></span>
+      <span id="wcsv" style="margin-left:auto"></span></div>
+    <div id="wq2"></div>
+    <p class="lead" style="margin-top:12px">The scale is value found compared with that year's average board, in percentage points, averaged over each board's top 31, 60 and 90 where it goes that deep. Color appears only when the whole range clears the average. Predicting the draft is the board's accuracy score above or below that year's average. Boards need ${B.min_classes} matured classes to be ranked; ${B.rows.length-ranked.length} have fewer.</p>
+    ${bigHead('Do NHL teams beat the boards?')}
+    <p class="teamlead">Only just. Over the first ${d.teams.rounds} rounds, teams' own picks turned out better than the best player left on the public list ${F.better} times and worse ${F.worse} times. The rest were the same player or a tie. <a href="#/teams">See how each team did →</a></p>`;
+
+  document.getElementById('wq1').appendChild(rangeRows(d.consensus.map(c => ({ name:`Top ${c.n}`, v:c.share, lo:c.lo, hi:c.hi,
+      note:`Boards ahead in ${c.years_ahead} of ${c.n_years} classes` })),
+    { mid:1, min:.8, max:1.3, ticks:[.9,1,1.1,1.2], tick:share, show:share, head:['','Players taken','Share','',''], cls:'norank' }));
+  const sortEl = document.getElementById('wsort'), accEl = document.getElementById('wacc');
+  const draw = () => {
+    const byDraft = sortEl.value === 'draft';
+    const rows = ranked.filter(r => !accEl.value || r.access === accEl.value)
+      .sort((a,b) => byDraft ? (b.draft_edge ?? -99)-(a.draft_edge ?? -99) : a.rank-b.rank);
+    document.getElementById('wq2').replaceChildren(rangeRows(rows.map((r,i) => ({ rank: byDraft ? i+1 : r.rank, name:esc(r.name), href:'#/scout/'+r.source_id,
+        v:100*r.edge.mean, lo:100*r.edge.lo, hi:100*r.edge.hi,
+        note:`Above average ${r.years_above} of ${r.n} <span class="muted">· ${ACCESS[r.access]||''}</span>`, end:r.draft_edge==null?'—':signed(r.draft_edge,1) })),
+      { mid:0, min:-12, max:12, ticks:[-10,-5,0,5,10], tick:v=>(v>0?'+':'')+v, show:v=>signed(v,1), head:['#','Board','Value','Classes','Predicting the draft'] }));
+  };
+  sortEl.onchange = accEl.onchange = draw; draw();
+  document.getElementById('wcsv').appendChild(csvButton('CSV', 'boards_worth_reading.csv', () => ({ rows:B.rows, columns:[
+    { label:'rank', get:r=>r.rank }, { label:'board', get:r=>r.name }, { label:'access', get:r=>r.access }, { label:'classes', get:r=>r.n },
+    { label:'value_vs_average_board_pts', get:r=>+(100*r.edge.mean).toFixed(2) }, { label:'low', get:r=>r.edge.lo==null?null:+(100*r.edge.lo).toFixed(2) }, { label:'high', get:r=>r.edge.hi==null?null:+(100*r.edge.hi).toFixed(2) },
+    { label:'classes_above_average', get:r=>r.years_above }, { label:'share_of_nhl_value_top31', get:r=>r.share31 }, { label:'share_of_nhl_value_top90', get:r=>r.share90 },
+    { label:'draft_accuracy_vs_average', get:r=>r.draft_edge }, { label:'draft_classes_above_average', get:r=>r.draft_years_above }, { label:'draft_classes', get:r=>r.draft_n } ] })));
+}
+
+const callText = (c) => `${pickLink({yr:c.yr,pid:c.pid,player:c.player})} over <a href="#/player/${c.yr}/${c.alt_pid}">${mdName(c.alt)}</a> ${signed(c.diff,0)}`;
+
+// ---- VIEW: teams against the public list ----
+function viewTeamsVsList(overview, w) {
+  const app = document.getElementById('app'), W = w.teams, F = W.field, G = W.gamble;
+  const ts = overview.teams.filter(t => W.teams[t.key]).map(t => ({ ...t, w:W.teams[t.key] })).sort((a,b) => a.w.rank-b.w.rank);
+  const top = ts[0], sig = ts.filter(t => t.w.sig);
+  const luck = Math.max(1, Math.round(ts.length*.05)), gain = F.team_total/F.list_total - 1;
+  const lead = `${Math.abs(gain) < .05 ? 'As a group, barely.' : gain > 0 ? 'As a group, yes.' : 'As a group, no.'} Over the first ${W.rounds} rounds, teams' own picks have been worth ${Math.abs(100*gain).toFixed(0)}% ${gain>=0?'more':'less'} than the best player left on the public list. The ${esc(top.name)} lead`
+    + (top.w.best ? `, helped most by taking ${callText(top.w.best).replace(/ \S+$/, '')}` : '') + `. `
+    + (sig.length ? `Only ${sig.length} of ${ts.length} teams ${sig.length>1?'have':'has'} a range that clears zero (${listNames(sig)}), and you'd expect about ${luck} by luck alone. ` : `No team is clearly ahead of the list or behind it. `)
+    + (W.repeat != null && W.repeat < .3 ? `Teams that beat it in even years didn't tend to repeat it in odd ones, so nobody has shown an edge that lasts.` : '');
+  const kind = (k, name, note) => ({ name, v:G[k].mean, lo:G[k].lo, hi:G[k].hi, note:`${note} <span class="muted">· ${G[k].n} picks</span>` });
+  const gclear = ['early','late'].filter(k => G[k].lo > 0 || G[k].hi < 0);
+  app.innerHTML = `<div class="crumbs"><b>Teams</b></div>
+    ${bigHead('Do teams find value the public boards miss?', true)}
+    <p class="teamlead">${lead}</p>
+    <div class="toolbar" style="margin:18px 0 12px">${measurePicker('list')}
+      <span class="fld"><label for="tsort">Sort by</label><select id="tsort"><option value="rank">Gain per pick</option><option value="best">Best single call</option><option value="worst">Costliest miss</option></select></span>
+      <input type="text" id="tfind" placeholder="Find a team" aria-label="Find a team" style="width:150px"><span id="tcsv" style="margin-left:auto"></span></div>
+    <div id="tlb"></div>
+    <p class="lead" style="margin-top:12px">At each pick we compare the player the team took with the best one still available on the public consensus, using <b>Point Shares</b> (a player's estimated contribution to his team's standings points). 0 means the list would have done just as well. The dot is the average per pick and the bar is its 95% range; color appears only when the whole bar clears 0. Covers rounds 1–${W.rounds} of the ${w.years[0]}–${w.years.slice(-1)[0]} drafts. A few public favorites who went undrafted aren't in our data, which slightly favors the list.</p>
+    ${bigHead('Do reaches and steals pay off?')}
+    <p class="teamlead">${gclear.length ? `Compared with other picks from the same part of the draft, ${gclear.map(k => `${k==='early'?'reaches':'fallers'} have returned ${G[k].mean>0?'more':'less'}`).join(' and ')}.` : `Not so far. Reaching for a player well ahead of his public ranking, or taking one who slid well past it, has worked out about as well as any other pick from the same part of the draft. A faller isn't automatically a bargain.`}</p>
+    <div id="tgam" style="margin-top:14px"></div>
+    <p class="lead" style="margin-top:12px">Value per pick against the average for that part of the draft, for picks after 31.</p>`;
+  const sortEl = document.getElementById('tsort'), findEl = document.getElementById('tfind');
+  const SORT = { rank:t=>-t.w.rank, best:t=>t.w.best?t.w.best.diff:-1e9, worst:t=>t.w.worst?-t.w.worst.diff:-1e9 };
+  const draw = () => {
+    const q = findEl.value.trim().toLowerCase(), key = SORT[sortEl.value], miss = sortEl.value === 'worst';
+    const rows = ts.filter(t => !q || [t.name, t.tricode, ...(t.aka||[])].some(n => String(n).toLowerCase().includes(q))).sort((a,b) => key(b)-key(a));
+    document.getElementById('tlb').replaceChildren(rangeRows(rows.map(t => { const c = miss ? t.w.worst : t.w.best;
+        return { rank:t.w.rank, name:esc(t.name), href:'#/team/'+t.key, v:t.w.edge.mean, lo:t.w.edge.lo, hi:t.w.edge.hi, note:c?callText(c):'', end:`${t.w.better}–${t.w.worse}–${t.w.n-t.w.better-t.w.worse}` }; }),
+      { mid:0, min:-12, max:12, ticks:[-10,-5,0,5,10], tick:v=>(v>0?'+':'')+v, show:v=>signed(v,1), head:['#','Team','Per pick', miss?'Costliest miss':'Best call','Better, worse, tied'] }));
+  };
+  sortEl.onchange = draw; findEl.oninput = draw; draw(); wireMeasure();
+  document.getElementById('tgam').appendChild(rangeRows([kind('early','Reached','Taken 15+ spots early'), kind('near','Near his ranking','Within 15 spots'), kind('late','Fell to them','Taken 15+ spots late')],
+    { mid:0, min:-2, max:2, ticks:[-1,0,1], tick:v=>(v>0?'+':'')+v, show:v=>signed(v,2), head:['','Kind of pick','Per pick','',''], cls:'norank' }));
+  document.getElementById('tcsv').appendChild(csvButton('CSV', 'teams_vs_public_list.csv', () => ({ rows:ts, columns:[
+    { label:'rank', get:t=>t.w.rank }, { label:'team', get:t=>t.name }, { label:'gain_per_pick', get:t=>t.w.edge.mean }, { label:'low', get:t=>t.w.edge.lo }, { label:'high', get:t=>t.w.edge.hi },
+    { label:'total_gain', get:t=>t.w.total }, { label:'picks', get:t=>t.w.n }, { label:'better', get:t=>t.w.better }, { label:'worse', get:t=>t.w.worse }, { label:'same_player', get:t=>t.w.same } ] })));
+}
+let teamMeasure = 'list';
+const measurePicker = (v) => `<span class="fld"><label for="tmeas">Compare with</label><select id="tmeas"><option value="list"${v==='list'?' selected':''}>The public boards</option><option value="slot"${v==='slot'?' selected':''}>Their draft slots</option><option value="gm"${v==='gm'?' selected':''}>Their past GMs</option><option value="das"${v==='das'?' selected':''}>Their past scouting heads</option></select></span>`;
+function wireMeasure() { const e = document.getElementById('tmeas'); if (e) e.onchange = () => { if (JOBS[e.value]) { location.hash = JOBS[e.value].route; return; } teamMeasure = e.value; if (/^#\/(teams\/\d|gms|scouting)/.test(location.hash)) location.hash = '#/teams'; else viewTeams(null); }; }
+
+const joinPct = v => Math.max(0, Math.round(v*100)) + '%';
+const ys = (a) => a.reduce((o,y) => { const l = o[o.length-1]; if (l && y === l[1]+1) l[1] = y; else o.push([y,y]); return o; }, []).map(([x,y]) => x===y ? `${x}` : `${x}–${y}`).join(', ');
+const JOBS = {
+  gm: { route:'#/gms', api:'/api/gms', q:'Does a new general manager change the drafting?', head:'General manager', one:'GM', many:'GMs', every:'Every GM', sec:'By general manager', csv:'gm_changes.csv', src:'' },
+  das: { route:'#/scouting', api:'/api/scouting', q:'Does a new head of amateur scouting change the drafting?', head:'Head of scouting', one:'scouting head', many:'scouting heads', every:'Every scouting head', sec:'By head of amateur scouting', csv:'scouting_changes.csv',
+    src:` The scouting head is whoever was in charge of the draft board, whatever their title. No public list exists, so these come from team releases and news reports: some start and end dates are estimates, and drafts where nobody clearly held the job are left out.` },
+};
+
+// ---- VIEW: does changing the GM change the drafting? ----
+let gmShow = 'changes';
+async function viewGMs(job) {
+  const J = JOBS[job];
+  const app = document.getElementById('app');
+  let d; try { d = await api(J.api); } catch(e) { d = null; }
+  if (!d) { app.innerHTML = `<div class="crumbs"><b>Teams</b></div><div class="empty">No ${J.head.toLowerCase()} history loaded yet.</div>`; return; }
+  const ch = d.changes, clear = ch.filter(c => c.clear), up = ch.filter(c => c.diff > 0).length;
+  const real = d.p_result < .05, style = d.p_approach < .05, luck = Math.round(ch.length*.05) || 1;
+  const lead = (real ? `<b>It looks that way.</b> Results differ between ${J.many} of the same team more than luck would usually produce. `
+      : `<b>Not that we can detect.</b> Of ${ch.length} ${J.one} changes with enough drafts on both sides, ${up} were followed by better results and ${ch.length-up} by worse. `)
+    + (clear.length ? `${clear.length === 1 ? 'One' : clear.length} moved further than luck alone usually would, where you'd expect about ${luck} by chance. ` : `None moved further than luck alone can explain. `)
+    + (style ? `New ${J.many} do change how closely a team follows the public boards.` : `New ${J.many} haven't changed how closely their teams follow the public boards, either.`);
+  app.innerHTML = `<div class="crumbs"><b>Teams</b></div>
+    ${bigHead(J.q, true)}
+    <p class="teamlead">${lead}</p>
+    <p class="teamlead" style="color:var(--ink-dim)">That isn't proof ${J.many} don't matter. A handful of drafts is mostly luck, so a typical change would have to move results by about ${Math.round(100*d.detectable)} points, roughly the whole output of an average team, before we could be sure of it.</p>
+    <div class="toolbar" style="margin:18px 0 12px">${measurePicker(job)}
+      <span class="fld"><label for="gshow">Show</label><select id="gshow"><option value="changes"${gmShow==='changes'?' selected':''}>Changes</option><option value="gms"${gmShow==='gms'?' selected':''}>${J.every}</option></select></span>
+      <input type="text" id="gfind" placeholder="Find a team or name" aria-label="Find a team or name" style="width:170px"><span id="gcsv" style="margin-left:auto"></span></div>
+    <div id="glb"></div><p class="lead" id="gnote" style="margin-top:12px"></p><div id="gmove"></div>`;
+  const showEl = document.getElementById('gshow'), findEl = document.getElementById('gfind'), names = {};
+  try { (await api('/api/teams')).teams.forEach(t => names[t.key] = t.name); } catch(e) {}
+  const draw = () => {
+    const q = findEl.value.trim().toLowerCase(), hit = (...s) => !q || s.some(x => String(x||'').toLowerCase().includes(q));
+    gmShow = showEl.value;
+    const host = document.getElementById('glb');
+    const how = `100% is what an average team would have found with the same picks in the same drafts, so newer classes aren't marked down for being young. The dot is what happened. The wide band is where luck alone would put an average team 95% of the time. Covers the ${d.years[0]}–${d.years[1]} drafts, for classes with at least ${d.min_seasons} seasons behind them.`;
+    if (gmShow === 'gms') {
+      host.replaceChildren(rangeRows(d.gms.map((g,i) => ({ g, rank:i+1 })).filter(x => hit(x.g.gm, ...x.g.teams, ...x.g.teams.map(k => names[k]))).map(({g,rank}) => ({
+          rank, name:esc(g.gm), v:g.result, lo:g.lo, hi:g.hi, cls:'luck '+(g.clear ? (g.result>g.hi?'up':'down') : ''),
+          note:`${g.teams.map(k => `<a href="#/team/${k}">${k}</a>`).join(', ')}${g.best ? ` · best pick ${pickLink(g.best)}` : ''}`, end:g.classes })),
+        { mid:1, min:0, max:2.8, ticks:[0,.5,1,1.5,2,2.5], tick:share, show:joinPct, head:['#',J.head,'Result','Teams','Drafts'] }));
+      document.getElementById('gnote').innerHTML = how + ` Listed after three such classes, with all of a person's teams combined.` + J.src;
+    } else {
+      host.replaceChildren(rangeRows(ch.map((c,i) => ({ c, rank:i+1 })).filter(x => hit(x.c.name, x.c.team, x.c.before, x.c.after)).map(({c,rank}) => ({
+          rank, name:esc(c.name), href:'#/team/'+c.team, v:100*c.diff, lo:100*c.lo, hi:100*c.hi, cls:'luck '+(c.clear ? (c.diff>0?'up':'down') : ''),
+          note:`${esc(c.before)} → ${esc(c.after)} <span class="muted">${c.year}</span>`, end:`${joinPct(c.from)} → ${joinPct(c.to)}` })),
+        { mid:0, min:-200, max:200, ticks:[-150,-75,0,75,150], tick:v=>(v>0?'+':'')+v, show:v=>signed(v,0), head:['#','Team','Change',J.head,'Before, after'] }));
+      document.getElementById('gnote').innerHTML = how + ` Both sides need at least ${d.min_classes} such drafts. The year is the new ${J.one}'s first draft.` + J.src;
+    }
+  };
+  const mv = d.movers;
+  if (mv) {
+    const cell = e => `<a href="#/team/${e.team}">${e.team}</a> ${joinPct(e.result)} <span class="muted">${e.classes} drafts</span>`;
+    document.getElementById('gmove').append($(`<h2 class="section">Did it travel with them?</h2>`),
+      $(`<p class="lead">${mv.people.length} ${J.many} ran at least ${d.min_classes} of these drafts at each of two teams, which is a better test of the person than of the team. ${mv.same} of the ${mv.people.length} were on the same side of average both times. Matching first and second jobs at random does that well ${mv.p < .01 ? 'less than 1%' : 'about '+Math.round(100*mv.p)+'%'} of the time, so with this few people it's ${mv.p < .05 ? 'a promising sign' : 'a hint'}, not proof.</p>`),
+      sortableTable([{ label:'Name', key:'gm', render:p=>esc(p.gm) }, { label:'First team', key:'a', num:true, render:p=>cell(p.first) }, { label:'Second team', key:'b', num:true, render:p=>cell(p.second) }],
+        mv.people.map(p => ({ ...p, a:p.first.result, b:p.second.result })), { key:'a', asc:false }));
+  }
+  showEl.onchange = draw; findEl.oninput = draw; draw(); wireMeasure();
+  document.getElementById('gcsv').appendChild(csvButton('CSV', J.csv, () => ({ rows:ch, columns:[
+    { label:'team', get:c=>c.name }, { label:'before', get:c=>c.before }, { label:'after', get:c=>c.after }, { label:'first_draft', get:c=>c.year },
+    { label:'result_before', get:c=>c.from }, { label:'result_after', get:c=>c.to }, { label:'change', get:c=>c.diff }, { label:'luck_low', get:c=>c.lo }, { label:'luck_high', get:c=>c.hi },
+    { label:'drafts_before', get:c=>c.n_before }, { label:'drafts_after', get:c=>c.n_after } ] })));
+}
+
+// One team's GMs, on its page.
+function gmSection(d, key, J) {
+  const es = d.eras[key]; if (!es) return null;
+  const box = $(`<div></div>`), lone = es.filter(e => e.result != null).length < 2;
+  const style = e => e.off == null ? '' : e.off > 1.1 ? 'further from the boards than most' : e.off < .9 ? 'closer to the boards than most' : 'about as close to the boards as most';
+  box.append($(`<h2 class="section">${J.sec}</h2>`),
+    $(`<p class="lead">What each ${J.one}'s picks returned, where 100% is what an average team would have found with the same picks in the same drafts. The dot is the result; the wide band is where luck alone would put an average team 95% of the time.${lone ? '' : ' A dot inside its band is not evidence of a good or bad drafter.'} <a href="${J.route}">All ${J.one} changes →</a>${es.some(e => e.approx) ? " Some start and end dates are estimates." : ""}</p>`),
+    rangeRows(es.map(e => ({ name:`${esc(e.gm)}${e.interim?' <span class="muted">(interim)</span>':''}`, v:e.result, lo:e.lo, hi:e.hi,
+        cls:'luck '+(e.result == null ? '' : e.result > e.hi ? 'up' : e.result < e.lo ? 'down' : ''),
+        note:`${ys(e.years)}${e.result==null?' · too early to judge':e.best?` · best pick ${pickLink(e.best)}`:''}${style(e)?`<br><span class="muted">Drafted ${style(e)}</span>`:''}`, end:e.classes||'' })),
+      { mid:1, min:0, max:2.8, ticks:[0,.5,1,1.5,2,2.5], tick:share, show:v=>v==null?'—':joinPct(v), head:['',J.head,'Result','Drafts run','Drafts counted'] }));
+  return box;
 }
 
 // ---- VIEW: team leaderboard (B-40) ----
@@ -1478,58 +1718,94 @@ async function viewTeams(year) {
   if (!overview || !overview.teams || !overview.teams.length) {
     app.innerHTML = `<div class="crumbs"><b>Teams</b></div><div class="empty">No team draft data loaded yet.</div>`; return;
   }
-  const years = overview.years;
   const valueYears = new Set(overview.value_years||[]);
   let data = overview;
-  if (year && years.includes(+year)) { try { data = await api('/api/teams/'+year); } catch(e) { data = overview; } }
+  if (year && overview.years.includes(+year)) { try { data = await api('/api/teams/'+year); } catch(e) { data = overview; year = null; } }
   else year = null;
+  if (!year && teamMeasure === 'list') {
+    let w = null; try { w = await api('/api/worth'); } catch(e) {}
+    if (w) return viewTeamsVsList(overview, w);
+  }
+  const byValue = data.teams.some(t => t.value_mean != null);
+  const vy = overview.value_years, cy = overview.consensus_years;
 
-  const opt = (y) => { const v = valueYears.has(y); return `<option value="${y}"${(year==y)?' selected':''}>${y}${v?'':' · consensus only'}</option>`; };
-  const selector = `<div class="toolbar"><label for="tyr">Draft class</label>
-    <select id="tyr"><option value="">All years</option>${years.slice().reverse().map(opt).join('')}</select>
-    <span class="rank">${data.n_teams} franchises · value ${overview.value_years[0]}–${overview.value_years.slice(-1)[0]} · consensus ${overview.consensus_years[0]}–${overview.consensus_years.slice(-1)[0]}</span>
-    <span id="tcsv"></span></div>`;
-
-  app.innerHTML = `<div class="crumbs"><b>Teams</b> — which front offices draft best, and are they right to trust their own list?</div>
-    <h2 class="section">Team draft value — two axes${year?` · ${year}`:''}</h2>
-    <p class="lead">Two axes we never blend, this time on the <b>teams</b>. <b class="help" title="Did a team's picks out-perform the value expected at their draft slot? Same pick-value curve (realized minus expected Point Shares) that powers the scout Value grade — outcome-based, so it never leans on any board.">Value found</b> (did their picks beat slot) and <b class="help" title="How far a team drafts from the scouts' consensus board rank. Low = chalk (drafts near consensus); high = contrarian (goes off-board). Computed from public boards only, ≥2 per pick.">Consensus adherence</b> (chalk vs. contrarian). The pairing is the read — off-board <i>and</i> right = independent scouting; on-board <i>and</i> right = the board was right. Bands are wide because drafting value over slot is noisy, so treat small gaps as ties. <a href="#/glossary">Glossary →</a></p>
-    ${selector}
-    <div id="quad"></div>
-    <h2 class="section">Leaderboard — ranked by value found per pick</h2>
+  // Every sentence here is computed from the data, so it stays true as classes load.
+  let lead;
+  const top = data.teams.find(t => t.value_rank === 1);
+  if (!byValue) {
+    lead = `It's too early to judge the ${year} class, so this shows how far each team drafted from the scouts' consensus.`;
+  } else if (year) {
+    lead = `The ${esc(top.name)} got the most from the ${year} draft. One class is only a handful of picks per team, so a single player can decide the order.`;
+  } else {
+    const up = data.teams.filter(t => teamVerdict(t)==='up'), down = data.teams.filter(t => teamVerdict(t)==='down');
+    const b = top.best_pick;
+    lead = `The ${esc(top.name)} rank first for value gained per pick since ${vy[0]}`
+      + (b && top.value_ex_best != null ? `, but take away ${pickLink(b)} and their average falls from ${signed(top.value_mean)} to ${signed(top.value_ex_best)}. ` : '. ')
+      + (up.length ? `Clearly better than average: ${listNames(up)}. ` : `No team is clearly better than average. `)
+      + (down.length ? `Clearly worse: ${listNames(down)}. ` : '')
+      + `Everyone else is too close to call.`;
+  }
+  const opt = (y) => `<option value="${y}"${(year==y)?' selected':''}>${y}${valueYears.has(y)?'':' (too early for value)'}</option>`;
+  app.innerHTML = `<div class="crumbs"><b>Teams</b></div>
+    <h2 class="section" style="text-transform:none;letter-spacing:0;font-size:22px;color:var(--ink);margin:0 0 10px">Which teams draft best?${year?` ${year} class`:''}</h2>
+    <p class="teamlead">${lead}</p>
+    <div class="toolbar" style="margin:18px 0 12px">${year?'':measurePicker('slot')}<span class="fld"><label for="tyr">Draft class</label>
+      <select id="tyr"><option value="">All years</option>${overview.years.slice().reverse().map(opt).join('')}</select></span>
+      ${byValue ? `<span class="fld"><label for="tsort">Sort by</label><select id="tsort">
+        <option value="rank">Value per pick</option><option value="total">Total value</option><option value="best">Best single pick</option>
+        <option value="off">Furthest from consensus</option><option value="on">Closest to consensus</option></select></span>` : ''}
+      <input type="text" id="tfind" placeholder="Find a team" aria-label="Find a team" style="width:150px">
+      <span id="tcsv" style="margin-left:auto"></span></div>
     <div id="tlb"></div>
-    <p class="lead" style="margin-top:14px">Consensus numbers are derived from visible boards (≥2 per pick), so no team's contrarian/chalk score rides on a single board.</p>`;
+    <p class="lead" style="margin-top:12px">${byValue
+      ? `Value is <b>Point Shares</b> (a player's estimated contribution to his team's standings points) compared with what that draft slot usually returns; the vertical line is the league average (${signed(data.field.value_field_mean)}), which sits below 0 because late picks return a little less than our curve expects. The dot is the team's average and the bar is its 95% range.${year ? '' : ` Color appears only when the whole bar clears the league average. Ranks pull small samples toward the average, so a team can sit just below one with a lower number.`} `
+      : ''}Consensus uses only picks ranked by at least two public boards. <a href="#/glossary">Glossary →</a></p>
+    <div id="quad"></div>`;
 
-  document.getElementById('quad').appendChild(teamQuadrantChart(data));
+  const SORT = { rank:t=>t.value_rank==null?-1e9:-t.value_rank, total:t=>t.value_total??-1e9, best:t=>t.best_pick?t.best_pick.delta:-1e9,
+                 off:t=>t.mad??-1e9, on:t=>t.mad==null?-1e9:-t.mad };
+  const sortEl = document.getElementById('tsort'), findEl = document.getElementById('tfind'), host = document.getElementById('tlb');
+  const draw = () => {
+    const key = byValue ? SORT[sortEl.value] : (t => t.contrarian_rank==null ? -1e9 : -t.contrarian_rank), q = findEl.value.trim().toLowerCase();
+    const rows = data.teams.filter(t => !q || [t.name, t.tricode, ...(t.aka||[])].some(n => String(n).toLowerCase().includes(q))).sort((a,b) => key(b)-key(a));
+    host.replaceChildren(teamRanking(data, rows, byValue));
+  };
+  if (sortEl) sortEl.onchange = draw;
+  findEl.oninput = draw;
+  draw();
 
-  // leaderboard table
-  const rows = data.teams;
-  const valueCell = (r) => { const c = r.value_mean>0?'val-pos':(r.value_mean<0?'val-neg':''); return r.value_mean==null?'<span class="muted">—</span>':`<span class="${c}">${signed(r.value_mean)}</span> <span class="muted">± ${r.value_ci&&r.value_ci.half!=null?fmt(r.value_ci.half,2):'—'}</span>`; };
-  const leanCell = (r) => r.dev_mean==null?'—':`<span title="${r.dev_mean>0?'patient — drafts later than consensus, lets value fall':'reaches — drafts earlier than consensus'}">${signed(r.dev_mean,1)}</span>`;
-  const cols = [
-    { label:'#', key:'value_rank', num:true, render:(r)=> r.value_rank ?? '—' },
-    { label:'Franchise', key:'name', render:(r)=> `<b>${esc(r.tricode)}</b> <span class="muted">${esc(r.name)}</span>` },
-    { label:'Value found / pick', key:'value_mean', num:true, render: valueCell },
-    { label:'Total', key:'value_total', num:true, render:(r)=> r.value_total==null?'—':signed(r.value_total,1) },
-    { label:'Off-board (slots)', key:'mad', num:true, render:(r)=> r.mad==null?'—':fmt(r.mad,1) },
-    { label:'Lean', key:'dev_mean', num:true, render: leanCell },
-    { label:'Read', key:'quadrant', render:(r)=> r.quadrant?`<span class="qchip ${r.quadrant}">${esc(r.quadrant_label)}</span>`:'<span class="muted">—</span>' },
-    { label:'Trend', key:null, render:(r)=> teamSparkline(r.trend) },
-    { label:'Picks (v/c)', key:'n_value', num:true, render:(r)=> `<span class="muted">${r.n_value}/${r.n_consensus}</span>` },
-  ];
-  document.getElementById('tlb').appendChild(sortableTable(cols, rows, { key:'value_rank', asc:true }, (r)=> location.hash='#/team/'+r.key));
+  const sc = byValue ? teamScatter(data) : null;
+  if (sc) {
+    let note = 'With one class this mostly shows luck.';
+    if (!year) {
+      const ts = data.teams.filter(t => t.value_mean != null && t.mad != null), n = ts.length;
+      const mx = ts.reduce((a,t)=>a+t.mad,0)/n, my = ts.reduce((a,t)=>a+t.value_mean,0)/n;
+      const sum = (fn) => ts.reduce((a,t)=>a+fn(t),0);
+      const rr = sum(t=>(t.mad-mx)*(t.value_mean-my)) / Math.sqrt(sum(t=>(t.mad-mx)**2)*sum(t=>(t.value_mean-my)**2));
+      note = (Math.abs(rr) < 2/Math.sqrt(n) ? `There's no clear link: teams that stray from the scouts' consensus haven't done noticeably better or worse than teams that follow it`
+        : rr > 0 ? `Teams that stray further from the scouts' consensus have tended to gain more` : `Teams that stray further from the scouts' consensus have tended to gain less`)
+        + ` (correlation ${signed(rr)}). Value covers ${vy[0]}–${vy.slice(-1)[0]} drafts and consensus covers ${cy[0]}–${cy.slice(-1)[0]}.`;
+    }
+    const q = document.getElementById('quad');
+    q.append($(`<h2 class="section" style="text-transform:none;letter-spacing:0;font-size:17px;color:var(--ink);margin:34px 0 6px">Does going against the consensus pay off?</h2>`),
+             $(`<p class="lead" style="margin:0 0 14px;font-size:13.5px;color:var(--ink-dim)">${note}</p>`), sc);
+  }
 
   document.getElementById('tcsv').appendChild(csvButton('CSV', `team_draft_value_${year||'all'}.csv`, () => ({
-    rows,
+    rows: data.teams,
     columns: [
       { label:'franchise', get:r=>r.name }, { label:'tricode', get:r=>r.key },
       { label:'value_rank', get:r=>r.value_rank }, { label:'value_found_per_pick', get:r=>r.value_mean },
       { label:'value_ci_half', get:r=>r.value_ci&&r.value_ci.half }, { label:'value_total', get:r=>r.value_total },
+      { label:'best_pick', get:r=>r.best_pick?cleanName(r.best_pick.player):null }, { label:'best_pick_value', get:r=>r.best_pick&&r.best_pick.delta },
+      { label:'value_per_pick_without_best', get:r=>r.value_ex_best },
       { label:'off_board_slots_mad', get:r=>r.mad }, { label:'lean_signed', get:r=>r.dev_mean },
       { label:'read', get:r=>r.quadrant_label }, { label:'contrarian_rank', get:r=>r.contrarian_rank },
       { label:'n_value_picks', get:r=>r.n_value }, { label:'n_consensus_picks', get:r=>r.n_consensus },
     ],
   })));
 
+  wireMeasure();
   document.getElementById('tyr').onchange = (e) => { location.hash = e.target.value ? '#/teams/'+e.target.value : '#/teams'; };
 }
 
@@ -1541,10 +1817,17 @@ async function viewTeam(key) {
   if (!d) { app.innerHTML = `<div class="crumbs"><a href="#/teams">Teams</a> › <b>${esc(key)}</b></div><div class="empty">No team ${esc(key)}. <a href="#/teams">Back</a></div>`; return; }
   const t = d.team, s = d.summary, rk = d.rank;
   const aka = (t.aka&&t.aka.length) ? ` <span class="muted">· formerly ${t.aka.map(esc).join(', ')}</span>` : '';
-  const vclass = s.value_mean>0?'val-pos':(s.value_mean<0?'val-neg':'');
+  const vclass = !rk.value_sig?'':(s.value_mean>0?'val-pos':'val-neg');
   const vband = s.value_ci&&s.value_ci.lo!=null ? `95% band ${signed(s.value_ci.lo)} … ${signed(s.value_ci.hi)}` : 'band n/a (thin)';
-  const sigNote = rk.value_sig ? 'clears par — a confident read' : 'band spans par — not distinguishable from average';
-  const quad = rk.quadrant ? `<span class="qchip ${rk.quadrant}">${esc(rk.quadrant_label)}</span>` : '';
+  const sigNote = rk.value_sig ? 'clearly different from the league average' : 'not clearly different from the league average';
+  // The quadrant name is a verdict, so it's only shown as one when the range clears the league average.
+  const quad = !rk.quadrant ? '' : rk.value_sig ? `<span class="qchip ${rk.quadrant}">${esc(rk.quadrant_label)}</span>` : `<span class="qchip field_misses">Too close to call</span>`;
+  const readSub = !rk.quadrant ? 'Not enough matured data to place this franchise.' : rk.value_sig ? esc(rk.quadrant_blurb||'')
+    : `Drafts ${rk.cons_side==='contrarian'?'further from':'closer to'} consensus than most teams. Its results aren't clearly above or below what its picks should return.`;
+  const bp = s.best_pick, wp = s.worst_pick;
+  const swing = !bp ? '' : `<div class="axcard" style="margin:0 0 16px"><div class="lab">Picks that moved the number</div>
+      <div class="sub" style="font-size:13.5px;color:var(--ink-dim)">Best: ${pickLink(bp)} <b class="val-pos">${signed(bp.delta,1)}</b> (#${bp.pick}, ${bp.yr}). Without him, the average would be <b>${signed(s.value_ex_best)}</b> per pick.<br>
+      Furthest below what its slot was expected to return: ${pickLink(wp)} <b class="val-neg">${signed(wp.delta,1)}</b> (#${wp.pick}, ${wp.yr}).</div></div>`;
 
   app.innerHTML = `<div class="crumbs"><a href="#/teams">Teams</a> › <b>${esc(t.name)}</b></div>
     <h2 class="section">${esc(t.name)}${aka}</h2>
@@ -1565,20 +1848,46 @@ async function viewTeam(key) {
       <div class="axcard">
         <div class="lab">The read</div>
         <div style="margin:6px 0">${quad}</div>
-        <div class="sub">${esc(rk.quadrant_blurb||'Not enough matured data to place this franchise.')}</div>
+        <div class="sub">${readSub}</div>
       </div>
     </div>
-    <p class="lead">History coalesced across relocations & rebrands (ADR-007), so a franchise's whole draft record is one story. Value uses the pick-value curve (realized − expected Point Shares); consensus uses visible boards (≥2 per pick), so nothing rides on a single board.</p>
+    ${swing}
+    <div id="tgms"></div>
+    <div id="tcalls"></div>
+    <p class="lead">Relocated and renamed franchises keep their full draft history here. Value uses the pick-value curve (realized − expected Point Shares); consensus uses visible boards (≥2 per pick), so nothing rides on a single board.</p>
     <h2 class="section">By class</h2>
     <div id="ttrend"></div>
     <h2 class="section">Pick ledger <span class="muted" style="text-transform:none;letter-spacing:0">— every pick, its consensus rank, and how it paid off</span></h2>
     <div class="toolbar"><span id="tpcsv"></span></div>
     <div id="tpicks"></div>`;
 
+  const whoRan = {};
+  for (const job of ['gm','das']) {
+    let j = null; try { j = await api(JOBS[job].api); } catch(e) {}
+    const sec = j && gmSection(j, key, JOBS[job]);
+    if (sec) { document.getElementById('tgms').appendChild(sec); whoRan[job] = j.by_class[key] || {}; }
+  }
+  // the team's calls against the public list
+  let w = null; try { w = await api('/api/worth'); } catch(e) {}
+  const me = w && w.teams.teams[key];
+  if (me) {
+    const host = document.getElementById('tcalls'), tied = me.n-me.better-me.worse;
+    host.append($(`<h2 class="section">Against the public boards</h2>`),
+      $(`<p class="lead" style="color:var(--ink-dim);font-size:13.5px">In the first ${w.teams.rounds} rounds of the ${w.years[0]}–${w.years.slice(-1)[0]} drafts, the ${esc(t.name)} did better than the best player left on the public list ${me.better === 1 ? 'once' : me.better+' times'}, worse ${me.worse} and tied ${tied}. That's <b>${signed(me.edge.mean,1)}</b> Point Shares per pick, ranked ${me.rank} of ${Object.keys(w.teams.teams).length}. ${me.sig ? `The range clears zero, though one or two teams in ${Object.keys(w.teams.teams).length} would by luck.` : "That's within the range luck can explain."}</p>`),
+      sortableTable([
+        { label:'Class', key:'yr', num:true, render:c=>c.yr }, { label:'Pick', key:'pick', num:true, render:c=>c.pick },
+        { label:'They took', key:'player', render:c=>`<a href="#/player/${c.yr}/${c.pid}">${mdName(c.player)}</a> <span class="muted">${fmt(c.ps,0)}</span>` },
+        { label:'The boards had', key:'alt', render:c=>c.same?'<span class="muted">same player</span>':`<a href="#/player/${c.yr}/${c.alt_pid}">${mdName(c.alt)}</a> <span class="muted">${fmt(c.alt_ps,0)}</span>` },
+        { label:'Difference', key:'diff', num:true, render:c=>c.same?'<span class="muted">—</span>':`<span class="${c.diff>0?'val-pos':c.diff<0?'val-neg':''}">${signed(c.diff,1)}</span>` },
+      ], me.calls, { key:'diff', asc:false }));
+  }
+
   // per-class trend table
-  const trend = d.trend.filter(r => r.n_picks>0);
+  const trend = d.trend.filter(r => r.n_picks>0).map(r => ({ ...r, gm: (whoRan.gm||{})[r.yr] || '', das: (whoRan.das||{})[r.yr] || '' }));
   const tcols = [
     { label:'Class', key:'yr', num:true, render:(r)=> r.yr },
+    ...(whoRan.gm ? [{ label:'GM', key:'gm', render:(r)=> r.gm ? esc(r.gm) : '<span class="muted">vacant</span>' }] : []),
+    ...(whoRan.das ? [{ label:'Scouting head', key:'das', render:(r)=> r.das ? esc(r.das) : '<span class="muted">unclear</span>' }] : []),
     { label:'Picks', key:'n_picks', num:true, render:(r)=> r.n_picks },
     { label:'Value / pick', key:'value_mean', num:true, render:(r)=> r.value_mean==null?'<span class="muted">pending</span>':`<span class="${r.value_mean>0?'val-pos':(r.value_mean<0?'val-neg':'')}">${signed(r.value_mean)}</span>` },
     { label:'Off-board', key:'mad', num:true, render:(r)=> r.mad==null?'<span class="muted">—</span>':fmt(r.mad,1) },
@@ -1590,7 +1899,7 @@ async function viewTeam(key) {
   const SLOT = { steal:'chip hit', hit:'chip', bust:'chip miss' };
   const picks = d.picks;
   const consCell = (p)=> p.consensus_rank!=null ? fmt(p.consensus_rank,1)
-      : `<span class="muted" title="fewer than 2 public boards ranked him — below the coverage floor">thin</span>`;
+      : `<span class="muted" >under 2 boards</span>`;
   const devCell = (p)=> p.dev==null ? '—' : `<span title="${p.dev>0?'drafted later than consensus':'reached ahead of consensus'}">${signed(p.dev,0)}</span>`;
   const valCell = (p)=> p.delta==null ? '<span class="muted">pending</span>' : `<span class="${p.delta>0?'val-pos':(p.delta<0?'val-neg':'')}">${signed(p.delta,1)}</span>${p.slot_result?` <span class="${SLOT[p.slot_result]||'chip'}">${esc(p.slot_result)}</span>`:''}`;
   const pcols = [
@@ -1602,7 +1911,7 @@ async function viewTeam(key) {
     { label:'Dev', key:'dev', num:true, render: devCell },
     { label:'Value Δ', key:'delta', num:true, render: valCell },
   ];
-  document.getElementById('tpicks').appendChild(sortableTable(pcols, picks, { key:'pick', asc:true }));
+  document.getElementById('tpicks').appendChild(sortableTable(pcols, picks, { key:'delta', asc:false }));
   document.getElementById('tpcsv').appendChild(csvButton('CSV', `${key}_picks.csv`, () => ({
     rows: picks,
     columns: [
@@ -1668,7 +1977,7 @@ function marketScatter(d) {
   const caps = `<text class="axlab" x="${L}" y="${H-14}">← 1st overall · draft slot →</text>`
     + `<text class="axlab" x="14" y="${(T+ih/2).toFixed(1)}" transform="rotate(-90 14 ${(T+ih/2).toFixed(1)})" text-anchor="middle">realized value (Point Shares) ↑</text>`;
   wrap.innerHTML = `<div class="chart-title">Market vs outcome — realized value by draft slot <span class="muted">${d.meta.classes[0].year}–${d.meta.classes[d.meta.classes.length-1].year} · each dot = one pick · <span style="color:var(--accent)">line</span> = value the slot was “worth”</span></div>`
-    + `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${g}${dots}${curveLine}${curveDots}${labs}${caps}</svg>`
+    + `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Scatter of ${pts.length} picks: draft slot against value produced, with a line for the usual value of each slot. The line falls steeply through the first round, then flattens. The biggest steals and busts are listed in the tables below.">${g}${dots}${curveLine}${curveDots}${labs}${caps}</svg>`
     + `<div class="legend" style="margin-top:8px;font-size:11px">`
     + `<span><i style="background:var(--steal)"></i>steal (beat slot)</span> <span><i style="background:var(--met)"></i>met slot</span> <span><i style="background:var(--bust)"></i>bust (under slot)</span> <span><i style="background:var(--accent)"></i>expected by slot</span> <span style="color:var(--ink-faint)">faint = still developing</span></div>`;
   const notableEls = wrap.querySelectorAll('.mnote');
@@ -1710,7 +2019,7 @@ function marketEfficiencyChart(d) {
 function marketLeaders(d, kind) {
   const rows = (kind==='steal' ? d.steals : d.busts) || [];
   const cols = [
-    { label:'Player', key:'player', render:(r)=>`<a href="#/player/${r.year}/${r.pid}">${mdName(r.player)}</a>` },
+    { label:'Player', key:'player', rowHead:true, render:(r)=>`<a href="#/player/${r.year}/${r.pid}">${esc(cleanName(r.player))}</a>` },
     { label:'Year', key:'year', num:true, render:r=>`<span class="muted">${r.year}</span>` },
     { label:'Pick', key:'pick', num:true, render:r=>`<b>#${r.pick}</b>` },
     { label:'Pos', key:'pos_group', render:r=>`<span class="muted">${esc(r.pos||r.pos_group||'')}</span>` },
@@ -1867,7 +2176,7 @@ function quadMini(x,y,w,h,f,team){
   let xmin=Math.min(f.mad_min??0, team.mad_adj??0), xmax=Math.max(f.mad_max??0, team.mad_adj??0);
   const vp=(vmax-vmin)*0.16||1, xp=(xmax-xmin)*0.12||1; vmin-=vp; vmax+=vp; xmin-=xp; xmax+=xp;
   const X=v=>x+w*(v-xmin)/((xmax-xmin)||1), Y=v=>y+h*(vmax-v)/((vmax-vmin)||1);
-  const xd=X(f.mad_divider), yd=Y(0);
+  const xd=X(f.mad_divider), yd=Y(f.value_divider||0);
   const QC={independent:P.hit,board_right:P.accent,overthinking:P.miss,field_misses:P.depth};
   let g=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="${P.bg}" stroke="${P.line}" stroke-width="2"/>`;
   g+=`<rect x="${xd.toFixed(1)}" y="${y}" width="${(x+w-xd).toFixed(1)}" height="${(yd-y).toFixed(1)}" fill="${P.hit}" opacity="0.06"/>`;
@@ -1882,7 +2191,7 @@ function quadMini(x,y,w,h,f,team){
   g+=`<text x="${x+10}" y="${y+h-12}" fill="${P.faint}" font-size="13.5" font-weight="700">FIELD MISS</text>`;
   g+=`<text x="${x+w/2}" y="${y+h+28}" fill="${P.faint}" font-size="16" text-anchor="middle">chalk ← consensus adherence → contrarian</text>`;
   if(team.value_ci && team.value_ci.lo!=null) g+=`<line x1="${X(team.mad_adj).toFixed(1)}" y1="${Y(team.value_ci.hi).toFixed(1)}" x2="${X(team.mad_adj).toFixed(1)}" y2="${Y(team.value_ci.lo).toFixed(1)}" stroke="${P.faint}" stroke-width="2" opacity="0.55"/>`;
-  const col=QC[team.quadrant]||P.dim;
+  const col=team.sure?(QC[team.quadrant]||P.dim):P.ink;
   g+=`<circle cx="${X(team.mad_adj).toFixed(1)}" cy="${Y(team.value_mean_adj).toFixed(1)}" r="11" fill="${col}" stroke="${P.bg}" stroke-width="3"/>`;
   g+=`<text x="${(X(team.mad_adj)+17).toFixed(1)}" y="${(Y(team.value_mean_adj)+6).toFixed(1)}" fill="${P.ink}" font-size="21" font-weight="800">${esc(team.tricode||'')}</text>`;
   return g;
@@ -2007,16 +2316,18 @@ function buildTeamCardSVG(d){
   const P=CARDPAL, t=d.team||{}, s=d.summary||{}, rk=d.rank||{}, f=d.field||{};
   const subtitle = `NHL draft value · all classes${t.aka&&t.aka.length?' · formerly '+t.aka.join(', '):''}`;
   const Lx=72;
-  const qcol = ({independent:P.hit,board_right:P.accent,overthinking:P.miss,field_misses:P.depth}[rk.quadrant])||P.dim;
-  const vcol = s.value_mean>0?P.hit:(s.value_mean<0?P.miss:P.dim);
+  // Same rule as the page: no verdict and no color unless the range clears the league average.
+  const sure = rk.quadrant && rk.value_sig;
+  const qcol = !sure ? P.ink : ({independent:P.hit,board_right:P.accent,overthinking:P.miss,field_misses:P.depth}[rk.quadrant])||P.dim;
+  const vcol = !sure ? P.ink : rk.value_side==='value' ? P.hit : P.miss;
   let body='';
   body += `<text x="${Lx}" y="330" fill="${P.faint}" font-size="20" font-weight="700" letter-spacing="1.4">THE READ</text>`;
-  body += `<text x="${Lx}" y="372" fill="${qcol}" font-size="36" font-weight="800">${esc(_ellip(rk.quadrant_label||'Not yet placed',22))}</text>`;
-  body += `<text x="${Lx}" y="404" fill="${P.dim}" font-size="19">${esc(_ellip(rk.quadrant_blurb||'Not enough matured data to place this franchise.',44))}</text>`;
+  body += `<text x="${Lx}" y="372" fill="${qcol}" font-size="36" font-weight="800">${esc(_ellip(!rk.quadrant?'Not yet placed':sure?rk.quadrant_label:'Too close to call',22))}</text>`;
+  body += `<text x="${Lx}" y="404" fill="${P.dim}" font-size="19">${esc(_ellip(!rk.quadrant?'Not enough matured data to place this franchise.':sure?rk.quadrant_blurb:"Results aren't clearly above or below average.",46))}</text>`;
   body += `<text x="${Lx}" y="470" fill="${P.faint}" font-size="18" font-weight="700" letter-spacing="1">VALUE FOUND / PICK</text>`;
   body += `<text x="${Lx}" y="526" fill="${vcol}" font-size="58" font-weight="800">${esc(signed(s.value_mean))}</text>`;
   if(s.value_ci && s.value_ci.half!=null) body += `<text x="${Lx+ Math.max(150, signed(s.value_mean).length*34)}" y="526" fill="${P.faint}" font-size="23">± ${fmt(s.value_ci.half,2)}</text>`;
-  body += `<text x="${Lx}" y="556" fill="${P.dim}" font-size="18">${rk.value_sig?'clears slot par — a confident edge':'band spans par — not distinguishable from average'}</text>`;
+  body += `<text x="${Lx}" y="556" fill="${P.dim}" font-size="18">${rk.value_sig?'clearly different from the league average':'not clearly different from the league average'}</text>`;
   body += `<text x="${Lx}" y="620" fill="${P.faint}" font-size="18" font-weight="700" letter-spacing="1">CONSENSUS ADHERENCE</text>`;
   body += `<text x="${Lx}" y="668" fill="${P.ink}" font-size="44" font-weight="800">${fmt(s.mad,1)}<tspan font-size="21" fill="${P.faint}"> slots off-board</tspan></text>`;
   body += `<text x="${Lx}" y="700" fill="${P.dim}" font-size="18">lean ${signed(s.dev_mean,1)} ${s.dev_mean>0?'(patient — lets value fall)':'(reaches early)'}</text>`;
@@ -2024,7 +2335,7 @@ function buildTeamCardSVG(d){
   const tr=(d.trend||[]).filter(x=>x.value_mean!=null).map(x=>x.value_mean);
   if(tr.length>1){ body += `<text x="${Lx}" y="812" fill="${P.faint}" font-size="17">value trend by class →</text>` + sparkline(Lx+180,796,220,30,tr, tr[tr.length-1]>0?P.hit:P.miss); }
   if(rk.quadrant && f.mad_divider!=null && rk.value_mean_adj!=null && rk.mad_adj!=null){
-    const team={value_mean_adj:rk.value_mean_adj, mad_adj:rk.mad_adj, value_ci:s.value_ci, quadrant:rk.quadrant, tricode:t.tricode};
+    const team={value_mean_adj:rk.value_mean_adj, mad_adj:rk.mad_adj, value_ci:s.value_ci, quadrant:rk.quadrant, sure, tricode:t.tricode};
     body += quadMini(548,352,444,444,f,team);
   } else {
     body += `<rect x="548" y="352" width="444" height="444" rx="14" fill="${P.bg}" stroke="${P.line}" stroke-width="2"/>`
@@ -2121,21 +2432,28 @@ async function copyBlob(blob){
 }
 function openCardModal(svgStr, filename){
   const modal = $(`<div class="cardmodal"></div>`);
-  modal.innerHTML = `<div class="sheet">
-    <div class="hd"><b>Shareable card</b><span class="grow"></span><button class="x" title="Close (Esc)">✕</button></div>
-    <div class="previewbox">${svgStr}</div>
+  modal.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="Shareable card">
+    <div class="hd"><b>Shareable card</b><span class="grow"></span><button class="x" title="Close (Esc)" aria-label="Close">✕</button></div>
+    <div class="previewbox" role="img" aria-label="Preview of the card image">${svgStr}</div>
     <div class="row">
       <button class="btn primary" data-a="png">⤓ Download PNG</button>
       <button class="btn" data-a="copy">⧉ Copy image</button>
-      <span class="status" data-s></span>
+      <span class="status" data-s role="status"></span>
       <span class="grow"></span>
       <span class="cap"><b>1080×1080</b> · ready to post</span>
     </div>
     <div class="row"><span class="cap">Paste straight into a tweet, Discord, or an HFBoards reply.</span></div>
   </div>`;
   const status = modal.querySelector('[data-s]');
-  const close = () => { modal.remove(); document.removeEventListener('keydown', onkey); };
-  const onkey = (e) => { if(e.key==='Escape') close(); };
+  const opener = document.activeElement;
+  const close = () => { modal.remove(); document.removeEventListener('keydown', onkey); window.removeEventListener('hashchange', close); if (opener && opener.isConnected) opener.focus(); };
+  const onkey = (e) => {
+    if (e.key === 'Escape') return close();
+    if (e.key !== 'Tab') return;                    // keep Tab inside the dialog
+    const b = [...modal.querySelectorAll('button')], i = b.indexOf(document.activeElement);
+    e.preventDefault(); b[(i + (e.shiftKey ? b.length - 1 : 1) + (i < 0 && e.shiftKey ? 1 : 0)) % b.length].focus();
+  };
+  window.addEventListener('hashchange', close);
   document.addEventListener('keydown', onkey);
   modal.addEventListener('click', (e)=>{ if(e.target===modal) close(); });
   modal.querySelector('.x').onclick = close;
@@ -2150,6 +2468,7 @@ function openCardModal(svgStr, filename){
     catch(err){ status.style.color='var(--miss)'; status.textContent='Copy N/A — use Download'; }
   };
   document.body.appendChild(modal);
+  modal.querySelector('.x').focus();
 }
 function shareCardButton(label, make){
   const b = $(`<button class="btn share" title="Generate a shareable image card">⤓ ${esc(label)}</button>`);
@@ -2536,7 +2855,7 @@ async function viewGradeBoard(year) {
 
   app.innerHTML = `<div class="crumbs"><b>Grade my board</b> — run your own ranking through the engine</div>
     <div class="gradeintro">
-      <div class="big">Grade your own board</div>
+      <h2 class="big">Grade your own board</h2>
       <p class="summary-line">Paste a ranked prospect list — your pre-draft board — and the <b>same engine</b> that grades every scout scores it on both axes: <b>Draft Acumen</b> (did your order match where players were actually drafted) and <b>Value</b> (did your order predict who turned into NHL value). You're curved against the ${cinfo.n_sources_graded} public + tracked boards we already grade for this class.</p>
     </div>
     <div class="gradebox">
@@ -2554,10 +2873,10 @@ async function viewGradeBoard(year) {
         <button class="btn primary" id="gbgo">Grade my board</button>
         <button class="btn" id="gbsample">Paste a sample</button>
         <button class="btn" id="gbclear">Clear</button>
-        <span class="gbhint muted" id="gbhint"></span>
+        <span class="gbhint muted" id="gbhint" role="status"></span>
       </div>
     </div>
-    <div id="graderesult"></div>`;
+    <div id="graderesult" aria-live="polite"></div>`;
 
   document.getElementById('gbyear').onchange = (e) => { location.hash = '#/grade/' + e.target.value; };
   document.getElementById('gbgo').onclick = () => gradeUserBoard(year);
@@ -2640,7 +2959,7 @@ async function gradeUserBoard(year) {
   const standN = (rank, fieldN) => rank == null ? '—' : `#${rank} of ${fieldN + 1}`;
   host.innerHTML = `
     <div class="detail-head"><div>
-      <div class="big">${esc(boardName)} — ${year} board</div>
+      <h2 class="big" tabindex="-1">${esc(boardName)} — ${year} board</h2>
       <div class="summary-line">Graded by the engine over <b>${nOverlapDraft}</b> drafted / <b>${nOverlapVal}</b> valued of your ${matched.length} matched players · curved against ${g.field_n_da} boards this class</div>
     </div></div>
     <div class="standrow">
@@ -2661,6 +2980,7 @@ async function gradeUserBoard(year) {
   host.querySelector('.detail-head').appendChild(share);
 
   _renderBoardBreakdown(document.getElementById('gradebreak'), year, matched, unmatched, byId, g);
+  host.querySelector('h2').focus();   // the result lands below the form: take keyboard and screen readers to it
 }
 
 function _renderBoardBreakdown(host, year, matched, unmatched, byId, g) {
@@ -2677,7 +2997,7 @@ function _renderBoardBreakdown(host, year, matched, unmatched, byId, g) {
   });
   const cols = [
     { key: 'rank', label: 'Your rank', num: true, render: r => `<b>${r.rank}</b>` },
-    { key: 'player', label: 'Player', render: r => `<a onclick="event.stopPropagation();location.hash='#/player/${year}/${r.pid}'">${esc(cleanName(r.player))}</a>${r.method !== 'exact' ? ` <span class="chip pend help" title="Matched by ${r.method === 'fuzzy' ? 'spelling/transliteration' : 'last name + initial'} — verify it's who you meant">${r.method}</span>` : ''}` },
+    { key: 'player', label: 'Player', rowHead: true, render: r => `<a href="#/player/${year}/${r.pid}">${esc(cleanName(r.player))}</a>${r.method !== 'exact' ? ` <span class="chip pend help" title="Matched by ${r.method === 'fuzzy' ? 'spelling/transliteration' : 'last name + initial'} — verify it's who you meant">${r.method}</span>` : ''}` },
     { key: 'pos', label: 'Pos' },
     { key: 'pick', label: 'Actual pick', num: true, render: r => r.pick == null ? '<span class="rank">undrafted</span>' : `<span class="rank">#</span>${r.pick}` },
     { key: 'vs_draft', label: 'vs draft', num: true, render: r => r.vs_draft == null ? '—' : `<span class="chip ${r.vs_draft > 0 ? 'hit' : (r.vs_draft < 0 ? 'miss' : 'met')}">${r.vs_draft > 0 ? '+' : ''}${r.vs_draft}</span>` },
@@ -2685,7 +3005,7 @@ function _renderBoardBreakdown(host, year, matched, unmatched, byId, g) {
     { key: 'result_slot', label: 'Hit/Miss (vs slot)', render: r => r.result_slot_label ? `<span class="chip ${r.result_slot_cls}">${r.result_slot_label}</span>${r.slot_delta != null ? ` <span class="rank">${r.slot_delta > 0 ? '+' : ''}${fmt(r.slot_delta)}</span>` : ''}` : `<span class="chip pend">pending</span>` },
   ];
   const wrap = $(`<div></div>`);
-  const head = $(`<div class="breakhead"><b>Your board, player by player</b> <span class="muted">${matched.length} matched${unmatched.length ? ` · ${unmatched.length} unmatched` : ''}${fuzzy.length ? ` · ${fuzzy.length} fuzzy-matched` : ''}</span></div>`);
+  const head = $(`<div class="breakhead"><h3>Your board, player by player</h3> <span class="muted">${matched.length} matched${unmatched.length ? ` · ${unmatched.length} unmatched` : ''}${fuzzy.length ? ` · ${fuzzy.length} fuzzy-matched` : ''}</span></div>`);
   wrap.appendChild(head);
   if (unmatched.length) {
     wrap.appendChild($(`<div class="unmatched"><b>Unmatched (not scored):</b> ${unmatched.map(u => `${esc(u.raw)}${u.near ? ` <span class="muted">→ did you mean ${esc(cleanName(u.near))}?</span>` : ''}`).join(' · ')}<div class="muted" style="margin-top:4px">Fix spellings or confirm these are in the ${year} class, then grade again.</div></div>`));
@@ -2699,33 +3019,73 @@ function _renderBoardBreakdown(host, year, matched, unmatched, byId, g) {
 
 // ---- router + nav ----
 function setActiveTab(route) {
-  document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('active', route.startsWith(a.dataset.route)));
+  document.querySelectorAll('#tabs a').forEach(a => { const on = route.startsWith(a.dataset.route); a.classList.toggle('active', on); if (on) { a.setAttribute('aria-current', 'page'); document.title = a.textContent + ' · Board Battles'; } else a.removeAttribute('aria-current'); });
+  // On phones the tabs scroll sideways: keep the current one in view.
+  const nav = document.getElementById('tabs'), on = nav.querySelector('a.active');
+  if (on) nav.scrollLeft = on.offsetLeft - nav.offsetLeft - (nav.clientWidth - on.offsetWidth)/2;
 }
 function route() {
-  const h = location.hash || '#/consensus';
+  if (window.__SNAPSHOT__) document.querySelector('.live').hidden = true;   // published copy: not live
+  const h = location.hash || '#/worth';
   let m;
-  if ((m = h.match(/#\/player\/(\d+)\/(\d+)/))) { setActiveTab('#/consensus'); viewPlayer(+m[1], +m[2]); }
-  else if ((m = h.match(/#\/consensus\/(\d+)/))) { setActiveTab('#/consensus'); viewConsensus(+m[1]); }
-  else if (h.startsWith('#/consensus')) { setActiveTab('#/consensus'); viewConsensus(null); }
-  else if ((m = h.match(/#\/board\/(\d+)\/(\d+)/))) { setActiveTab('#/scouts'); viewBoard(+m[1], +m[2]); }
-  else if ((m = h.match(/#\/scout\/(\d+)/))) { setActiveTab('#/scouts'); viewScout(+m[1]); }
-  else if ((m = h.match(/#\/team\/([A-Za-z]+)/))) { setActiveTab('#/teams'); viewTeam(m[1].toUpperCase()); }
-  else if ((m = h.match(/#\/teams\/(\d+)/))) { setActiveTab('#/teams'); viewTeams(+m[1]); }
-  else if (h.startsWith('#/teams')) { setActiveTab('#/teams'); viewTeams(null); }
-  else if (h.startsWith('#/market')) { setActiveTab('#/market'); viewMarket(); }
-  else if ((m = h.match(/#\/grade\/(\d+)/))) { setActiveTab('#/grade'); viewGradeBoard(+m[1]); }
-  else if (h.startsWith('#/grade')) { setActiveTab('#/grade'); viewGradeBoard(null); }
-  else if ((m = h.match(/#\/aggregate\/(\d+)/))) { setActiveTab('#/aggregate'); viewAggregate(+m[1]); }
-  else if (h.startsWith('#/aggregate')) { setActiveTab('#/aggregate'); viewAggregate(null); }
-  else if (h.startsWith('#/archive')) { setActiveTab('#/archive'); viewArchive(); }
-  else if (h.startsWith('#/glossary')) { setActiveTab('#/glossary'); viewGlossary(); }
-  else if ((m = h.match(/#\/class\/(\d+)/))) { setActiveTab('#/classes'); viewClass(+m[1]); }
-  else if (h.startsWith('#/classes')) { setActiveTab('#/classes'); viewClasses(); }
-  else if (h.startsWith('#/scouts')) { setActiveTab('#/scouts'); viewScouts(); }
-  else { setActiveTab('#/consensus'); viewConsensus(null); }
+  if ((m = h.match(/#\/player\/(\d+)\/(\d+)/))) { setActiveTab('#/consensus'); return viewPlayer(+m[1], +m[2]); }
+  else if ((m = h.match(/#\/consensus\/(\d+)/))) { setActiveTab('#/consensus'); return viewConsensus(+m[1]); }
+  else if (h.startsWith('#/consensus')) { setActiveTab('#/consensus'); return viewConsensus(null); }
+  else if ((m = h.match(/#\/board\/(\d+)\/(\d+)/))) { setActiveTab('#/scouts'); return viewBoard(+m[1], +m[2]); }
+  else if ((m = h.match(/#\/scout\/(\d+)/))) { setActiveTab('#/scouts'); return viewScout(+m[1]); }
+  else if ((m = h.match(/#\/team\/([A-Za-z]+)/))) { setActiveTab('#/teams'); return viewTeam(m[1].toUpperCase()); }
+  else if ((m = h.match(/#\/teams\/(\d+)/))) { setActiveTab('#/teams'); return viewTeams(+m[1]); }
+  else if (h.startsWith('#/teams')) { setActiveTab('#/teams'); return viewTeams(null); }
+  else if (h.startsWith('#/gms')) { setActiveTab('#/teams'); return viewGMs('gm'); }
+  else if (h.startsWith('#/scouting')) { setActiveTab('#/teams'); return viewGMs('das'); }
+  else if (h.startsWith('#/worth')) { setActiveTab('#/worth'); return viewWorth(); }
+  else if (h.startsWith('#/market')) { setActiveTab('#/market'); return viewMarket(); }
+  else if ((m = h.match(/#\/grade\/(\d+)/))) { setActiveTab('#/grade'); return viewGradeBoard(+m[1]); }
+  else if (h.startsWith('#/grade')) { setActiveTab('#/grade'); return viewGradeBoard(null); }
+  else if ((m = h.match(/#\/aggregate\/(\d+)/))) { setActiveTab('#/aggregate'); return viewAggregate(+m[1]); }
+  else if (h.startsWith('#/aggregate')) { setActiveTab('#/aggregate'); return viewAggregate(null); }
+  else if (h.startsWith('#/archive')) { setActiveTab('#/archive'); return viewArchive(); }
+  else if (h.startsWith('#/glossary')) { setActiveTab('#/glossary'); return viewGlossary(); }
+  else if ((m = h.match(/#\/class\/(\d+)/))) { setActiveTab('#/classes'); return viewClass(+m[1]); }
+  else if (h.startsWith('#/classes')) { setActiveTab('#/classes'); return viewClasses(); }
+  else if (h.startsWith('#/scouts')) { setActiveTab('#/scouts'); return viewScouts(); }
+  else { setActiveTab('#/consensus'); return viewConsensus(null); }
 }
-document.querySelectorAll('#tabs a').forEach(a => a.onclick = (e) => { e.preventDefault(); location.hash = a.dataset.route; });
-window.addEventListener('hashchange', route);
+document.getElementById('skip').onclick = (e) => { e.preventDefault(); document.getElementById('app').focus(); };   // the hash is the router's
+// Page title from the page's own heading once it has rendered.
+async function go() {
+  const at = location.hash;
+  await route();
+  const h = document.querySelector('#app h2');
+  if (h && location.hash === at) document.title = h.textContent.trim().replace(/\s+/g, ' ') + ' · Board Battles';
+}
+// A menu that redraws the page keeps focus; any other navigation starts at the new content.
+let keepFocus = null;
+document.addEventListener('change', (e) => { if (e.target.matches('#app select')) keepFocus = e.target.id; });
+document.addEventListener('focusin', (e) => { if (e.target.id !== keepFocus) keepFocus = null; });
+window.addEventListener('hashchange', () => { tipHide(); window.scrollTo(0, 0); go(); if (!keepFocus) document.getElementById('app').focus({ preventScroll: true }); });
+
+// Finishing touches for whatever a view draws: scrolling tables take keyboard focus and
+// are named by their heading, column headers are marked, and explained terms are reachable.
+function finish() {
+  const app = document.getElementById('app');
+  app.querySelectorAll('thead th:not([scope])').forEach(t => t.scope = 'col');
+  app.querySelectorAll('.table-wrap:not([role]), .agg-wrap:not([role])').forEach(t => {
+    const before = [...app.querySelectorAll('h2, h3, .chart-title')].filter(h => h.compareDocumentPosition(t) & 4).pop();
+    t.tabIndex = 0; t.setAttribute('role', 'region');
+    t.setAttribute('aria-label', (before ? (before.matches('.chart-title') ? before.firstChild : before).textContent.trim().replace(/\s+/g, ' ') + ', ' : '') + 'table');
+  });
+  app.querySelectorAll('.help[title]').forEach(t => { t.dataset.tip = t.title; t.tabIndex = 0; t.setAttribute('aria-description', t.title); t.removeAttribute('title'); });
+  app.querySelectorAll('.chart-title:not([role])').forEach(t => { t.setAttribute('role', 'heading'); t.setAttribute('aria-level', '3'); });
+  if (keepFocus && document.activeElement === document.body) { const k = document.getElementById(keepFocus); if (k) k.focus({ preventScroll: true }); }
+}
+new MutationObserver(finish).observe(document.getElementById('app'), { childList: true, subtree: true });
+// Explained terms: the same note on hover, keyboard focus or tap; Escape closes it.
+const helpTip = (e) => { const t = e.target.closest && e.target.closest('[data-tip]'); if (!t) return; const b = t.getBoundingClientRect(); tipShow(`<div class="tt-s">${esc(t.dataset.tip)}</div>`, { clientX: b.left, clientY: b.bottom - 8 }); };
+document.addEventListener('focusin', helpTip); document.addEventListener('mouseover', helpTip);
+const helpHide = (e) => { if (e.target.closest && e.target.closest('[data-tip]')) tipHide(); };
+document.addEventListener('focusout', helpHide); document.addEventListener('mouseout', helpHide);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') tipHide(); });
 
 // Boot. Three modes:
 //  • live (Flask): no snapshot + no URL → api() fetches /api/* → route now.
@@ -2760,7 +3120,7 @@ window.addEventListener('hashchange', route);
       return;
     }
   }
-  route();
+  go();
 })();
 </script>
 </body>
