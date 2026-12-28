@@ -120,6 +120,7 @@
   .chip.devstar { background: rgba(192,132,252,.10); color: var(--steal); border: 1px dashed var(--steal); font-style: italic; }
   .chip.dev { background: rgba(148,163,184,.10); color: var(--met); border: 1px dashed var(--met); font-style: italic; }
   .chip.devbust { background: rgba(248,113,113,.10); color: var(--bust); border: 1px dashed var(--bust); font-style: italic; }
+  .plclub { display: inline-block; max-width: 190px; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
   .tiercell { color: var(--ink-dim); font-size: 12.5px; }
 
   .empty { color: var(--ink-faint); padding: 30px; text-align: center; background: var(--panel); border: 1px dashed var(--line); border-radius: var(--radius); }
@@ -414,6 +415,7 @@
   <nav class="tabs" id="tabs" aria-label="Main">
     <a href="#/worth" data-route="#/worth">Worth Reading?</a>
     <a href="#/consensus" data-route="#/consensus">Consensus</a>
+    <a href="#/players" data-route="#/players">Players</a>
     <a href="#/scouts" data-route="#/scouts">Scouts</a>
     <a href="#/grade" data-route="#/grade">Grade My Board</a>
     <a href="#/teams" data-route="#/teams">Teams</a>
@@ -488,6 +490,7 @@ async function api(path) {
     if (path === '/api/consensus') return s.consensus_classes || [];
     m = path.match(/\/api\/consensus\/(\d+)/); if (m && s.consensus_boards && s.consensus_boards[m[1]]) return s.consensus_boards[m[1]];
     m = path.match(/\/api\/player\/(\d+)\/(\d+)/); if (m && s.player_details && s.player_details[m[1]+'/'+m[2]]) return s.player_details[m[1]+'/'+m[2]];
+    if (path === '/api/players' && s.players) return s.players;
     if (path === '/api/teams') return s.teams;
     m = path.match(/\/api\/teams\/(\d+)/); if (m && s.team_leaderboards && s.team_leaderboards[m[1]]) return s.team_leaderboards[m[1]];
     m = path.match(/\/api\/team\/([A-Za-z]+)/); if (m && s.team_details && s.team_details[m[1]]) return s.team_details[m[1]];
@@ -507,14 +510,17 @@ function tierBadge(tier, source, small) {
 }
 
 // ---- generic sortable table ----
-function sortableTable(columns, rows, defaultSort, onRow) {
+// opts: limit = rows drawn at first, with a button for more; blanksLast = empty values
+// stay at the bottom either way; onSort(key, asc) reports a header click.
+function sortableTable(columns, rows, defaultSort, onRow, opts = {}) {
+  let limit = opts.limit || Infinity;
   let sortKey = defaultSort.key, asc = defaultSort.asc ?? true;
   const wrap = $(`<div class="table-wrap"><table><thead><tr></tr></thead><tbody></tbody></table></div>`);
   const tr = wrap.querySelector('thead tr');
   columns.forEach(col => {
     const sorts = col.key && col.key !== '_r';
     const th = $(`<th scope="col" class="${col.num ? 'num' : ''}">${sorts ? `<button type="button" class="thsort">${col.label}</button>` : col.label}</th>`);
-    if (sorts) th.firstChild.onclick = () => { if (sortKey === col.key) asc = !asc; else { sortKey = col.key; asc = !col.num; } render(); };
+    if (sorts) th.firstChild.onclick = () => { if (sortKey === col.key) asc = !asc; else { sortKey = col.key; asc = col.ascFirst ?? !col.num; } render(); if (opts.onSort) opts.onSort(sortKey, asc); };
     tr.appendChild(th);
   });
   const tbody = wrap.querySelector('tbody');
@@ -522,13 +528,14 @@ function sortableTable(columns, rows, defaultSort, onRow) {
     const col = columns.find(c => c.key === sortKey) || columns[0];
     const sorted = [...rows].sort((a, b) => {
       let x = a[sortKey], y = b[sortKey];
+      if (opts.blanksLast && (x == null || y == null)) return (x == null) - (y == null);
       if (x === null || x === undefined) x = col.num ? -Infinity : '';
       if (y === null || y === undefined) y = col.num ? -Infinity : '';
       if (col.num) return asc ? x - y : y - x;
       return asc ? String(x).localeCompare(String(y)) : String(y).localeCompare(String(x));
     });
     tbody.innerHTML = '';
-    sorted.forEach((r, i) => {
+    sorted.slice(0, limit).forEach((r, i) => {
       const cells = columns.map(c => `<${c.rowHead ? 'th scope="row" class="rowh"' : `td class="${c.num ? 'num' : ''}"`}>${c.render ? c.render(r, i) : (r[c.key] ?? '—')}</${c.rowHead ? 'th' : 'td'}>`).join('');
       const row = $(`<tr class="${onRow ? 'clickrow' : ''}">${cells}</tr>`);
       if (onRow) row.onclick = (e) => { if (!e.target.closest('a')) onRow(r); };
@@ -539,8 +546,16 @@ function sortableTable(columns, rows, defaultSort, onRow) {
       if (columns[idx].key === sortKey) th.setAttribute('aria-sort', asc ? 'ascending' : 'descending'); else th.removeAttribute('aria-sort');
       th.classList.toggle('asc', columns[idx].key === sortKey && asc);
     });
+    if (more) { more.style.display = rows.length <= limit ? 'none' : ''; more.firstChild.textContent = `Show ${Math.min(opts.limit, rows.length - limit)} more`; more.lastChild.textContent = `Showing ${Math.min(limit, rows.length).toLocaleString()} of ${rows.length.toLocaleString()}`; }
   }
+  const more = opts.limit ? $(`<div class="toolbar" style="margin:12px 0 0"><button type="button" class="btn"></button><span class="rank" role="status"></span></div>`) : null;
+  if (more) more.firstChild.onclick = () => {
+    const from = limit; limit += opts.limit; render();
+    const next = tbody.rows[from] && tbody.rows[from].querySelector('a');   // carry on reading from the first new row
+    if (next) next.focus();
+  };
   render();
+  if (more) { const box = $('<div></div>'); box.append(wrap, more); return box; }
   return wrap;
 }
 
@@ -908,6 +923,68 @@ async function viewArchive() {
   q.oninput = draw; tf.onchange = draw; draw();
 }
 
+// ---- VIEW: every player on file ----
+// Filters and sort live in the address, so Back from a player page returns to the same list.
+const foldText = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, '').toLowerCase();
+async function viewPlayers() {
+  const app = document.getElementById('app');
+  app.innerHTML = `<div class="empty">Loading players…</div>`;
+  let d; try { d = await api('/api/players'); } catch (e) { app.innerHTML = `<div class="empty">Couldn’t load the player list.</div>`; return; }
+  const RESULT = { star: 'Star', top_contributor: 'Top contributor', depth: 'Depth', fringe: 'Fringe', never_nhl: 'Never NHL' };
+  const drafted = new Set(d.drafted_years);
+  const all = d.players.map(p => ({ ...p, player: cleanName(p.player), result: RESULT[p.tier] || null,
+    boards: p.n_public || null, find: foldText([cleanName(p.player), p.club, p.league, p.team, p.franchise].join(' ')) }));
+  const years = [...new Set(all.map(p => p.year))].sort((a, b) => b - a);
+  const teams = [...new Set(all.map(p => p.franchise).filter(Boolean))].sort();
+  const st = new URLSearchParams(location.hash.split('?')[1] || '');
+  const opt = (v, t, k) => `<option value="${esc(v)}"${st.get(k) === String(v) ? ' selected' : ''}>${esc(t)}</option>`;
+  const pick = (k, label, any, opts) => `<label for="pl-${k}">${label}</label><select id="pl-${k}" data-k="${k}"><option value="">${any}</option>${opts.map(([v, t]) => opt(v, t, k)).join('')}</select>`;
+  app.innerHTML = `<div class="crumbs"><b>Players</b></div>
+    ${bigHead('Every player we have data on', true)}
+    <p class="lead" style="margin:0 0 16px">${all.length.toLocaleString()} entries from the ${years[years.length-1]} to ${years[0]} draft classes. A player ranked in two draft years has an entry for each.</p>
+    <div class="toolbar"><input type="text" id="pl-q" data-k="q" value="${esc(st.get('q') || '')}" placeholder="Player or team name" aria-label="Search by player or team name" autocomplete="off" />
+      ${pick('year', 'Class', 'All', years.map(y => [y, y]))}
+      ${pick('pos', 'Position', 'All', [['F', 'Forwards'], ['D', 'Defensemen'], ['G', 'Goalies']])}
+      ${pick('team', 'Drafted by', 'Any team', teams.map(t => [t, t]))}
+      ${pick('show', 'Show', 'Everyone', [['ranked', 'Ranked by a board'], ['drafted', 'Drafted'], ['nopick', 'No pick on file'], ['nhl', 'Played in the NHL']])}
+      <button type="button" class="btn" id="pl-clear">Clear</button></div>
+    <div class="toolbar"><span class="rank" id="pl-count" role="status"></span></div>
+    <div id="pl-list"></div>
+    <p class="note">Average rank needs at least two public boards. “No pick on file” doesn’t always mean undrafted: our draft results are missing the last few picks of most classes. NHL games and result are measured at each class’s latest checkpoint, 2 to 10 years after the draft, so compare players within a class rather than across classes.</p>`;
+  const host = document.getElementById('pl-list');
+  const cols = [
+    { key: 'player', label: 'Player', rowHead: true, render: r => `<a href="#/player/${r.year}/${r.pid}">${esc(r.player)}</a>` },
+    { key: 'pos', label: 'Pos', render: r => esc(r.pos || '—') },
+    { key: 'year', label: 'Class', num: true },
+    { key: 'club', label: 'Team before draft', render: r => `<span class="plclub">${esc(r.club || '—')}</span>` },
+    { key: 'rank', label: 'Avg rank', num: true, ascFirst: true, render: r => fmt(r.rank) },
+    { key: 'boards', label: 'Boards', num: true },
+    { key: 'pick', label: 'Pick', num: true, ascFirst: true, render: r => r.pick ?? (drafted.has(r.year) ? '—' : '<span class="rank">Not yet</span>') },
+    { key: 'team', label: 'Drafted by', render: r => esc(r.team || '—') },
+    { key: 'gp', label: 'NHL games', num: true },
+    { key: 'result', label: 'NHL result', render: r => `<span class="tiercell">${r.result || '—'}</span>` },
+  ];
+  const SHOW = { ranked: r => r.boards, drafted: r => r.pick != null, nopick: r => r.pick == null && drafted.has(r.year), nhl: r => r.gp > 0 };
+  let shown = all;
+  function draw() {
+    const words = foldText(st.get('q')).split(/\s+/).filter(Boolean), show = SHOW[st.get('show')];
+    shown = all.filter(r => words.every(w => r.find.includes(w)) && (!st.get('year') || r.year === +st.get('year'))
+      && (!st.get('pos') || r.grp === st.get('pos')) && (!st.get('team') || r.franchise === st.get('team')) && (!show || show(r)));
+    document.getElementById('pl-count').textContent = `${shown.length.toLocaleString()} ${shown.length === 1 ? 'entry' : 'entries'}`;
+    const key = cols.some(c => c.key === st.get('sort')) ? st.get('sort') : 'year';
+    host.innerHTML = '';
+    host.appendChild(shown.length ? sortableTable(cols, shown, { key, asc: st.get('dir') === 'asc' }, r => { location.hash = `#/player/${r.year}/${r.pid}`; },
+      { limit: 100, blanksLast: true, onSort: (k, asc) => { st.set('sort', k); st.set('dir', asc ? 'asc' : 'desc'); save(); } })
+      : $('<div class="empty">No players match. Try fewer filters or a shorter name.</div>'));
+  }
+  const save = () => history.replaceState(null, '', '#/players' + (st.toString() ? '?' + st : ''));   // no reload, no extra Back step
+  const fields = [...app.querySelectorAll('[data-k]')];
+  fields.forEach(f => f.addEventListener(f.matches('input') ? 'input' : 'change', () => { if (f.value) st.set(f.dataset.k, f.value); else st.delete(f.dataset.k); save(); draw(); }));
+  document.getElementById('pl-clear').onclick = () => { fields.forEach(f => { f.value = ''; st.delete(f.dataset.k); }); save(); draw(); fields[0].focus(); };
+  document.getElementById('pl-clear').after(csvButton('CSV', 'board-battles-players.csv', () => ({ rows: shown, columns: cols.map(c => ({ label: c.label, get: r => r[c.key] })) })));
+  draw();
+}
+
 // ---- VIEW: glossary + methodology (B-36) ----
 const GLOSSARY = [
   ['Draft Acumen', 'Did a board predict <b>where players were actually drafted</b>? Rewards calling the draft order. For well-connected insiders this is partly <b>reporting</b> — knowing where the room will pick — not pure talent evaluation. High Draft Acumen ≠ best talent eval.'],
@@ -1268,7 +1345,7 @@ async function viewPlayer(year, pid) {
   const p = d.player, sp = d.spread;
   const hasRanks = (d.scouts || []).length > 0;
 
-  app.innerHTML = `<div class="crumbs"><a href="#/consensus/${year}">Consensus</a> › <a href="#/class/${year}">${year}</a> › <b>${esc(cleanName(p.full_name))}</b></div>
+  app.innerHTML = `<div class="crumbs"><a href="#/players">Players</a> › <a href="#/class/${year}">${year}</a> › <b>${esc(cleanName(p.full_name))}</b></div>
     <div class="pgrid">
       <div id="pcard"></div>
       <div>
@@ -3028,7 +3105,8 @@ function route() {
   if (window.__SNAPSHOT__) document.querySelector('.live').hidden = true;   // published copy: not live
   const h = location.hash || '#/worth';
   let m;
-  if ((m = h.match(/#\/player\/(\d+)\/(\d+)/))) { setActiveTab('#/consensus'); return viewPlayer(+m[1], +m[2]); }
+  if ((m = h.match(/#\/player\/(\d+)\/(\d+)/))) { setActiveTab('#/players'); return viewPlayer(+m[1], +m[2]); }
+  else if (h.startsWith('#/players')) { setActiveTab('#/players'); return viewPlayers(); }
   else if ((m = h.match(/#\/consensus\/(\d+)/))) { setActiveTab('#/consensus'); return viewConsensus(+m[1]); }
   else if (h.startsWith('#/consensus')) { setActiveTab('#/consensus'); return viewConsensus(null); }
   else if ((m = h.match(/#\/board\/(\d+)\/(\d+)/))) { setActiveTab('#/scouts'); return viewBoard(+m[1], +m[2]); }
