@@ -428,7 +428,7 @@
 </header>
 <main id="app" tabindex="-1"><div class="empty">Loading…</div></main>
 
-<script>window.__SNAPSHOT_URL__ = "data.json.gz?v=7329bd6a9532";</script>
+<script>window.__SNAPSHOT_URL__ = "data.json.gz?v=94502e436808";</script>
 <script>
 const $ = (h) => { const t = document.createElement('template'); t.innerHTML = h.trim(); return t.content.firstChild; };
 const fmt = (n, d=1) => (n === null || n === undefined) ? '—' : Number(n).toFixed(d);
@@ -619,7 +619,7 @@ async function viewScout(id) {
     <h2 class="section">Report card — ${d.boards.length} graded board${d.boards.length!==1?'s':''}</h2>
     <div class="scouts" id="boards"></div>`;
   const host = document.getElementById('boards');
-  if (!d.boards.length) { host.outerHTML = '<div class="empty">No graded boards for this source yet.</div>'; return; }
+  if (!d.boards.length) { host.outerHTML = '<div class="empty">No graded boards for this source. Only final, pre-draft boards from completed drafts are graded.</div>'; return; }
   d.boards.forEach(b => host.appendChild(scoutCard(b, true)));
   try {
     const lb = ((await api('/api/scouts')).scouts || []).find(x => x.source_id == id) || {};
@@ -665,7 +665,7 @@ async function viewClasses() {
     const cov = [`${c.picks_loaded} picks`, c.has_value ? `value @ ${c.value_checkpoint_years}yr` : 'value pending'];
     const statusPill = c.status === 'graded'
       ? `<span class="pill ok">${c.n_sources_graded} scout${c.n_sources_graded>1?'s':''} graded</span>`
-      : `<span class="pill warn">awaiting boards</span>`;
+      : `<span class="pill warn">${c.picks_loaded ? 'awaiting boards' : 'not drafted yet'}</span>`;
     const card = $(`<div class="card" data-year="${c.draft_year}">
       <h3 class="yr"><a href="#/class/${c.draft_year}">${c.draft_year}<small>draft class</small></a></h3>
       <div class="grades">
@@ -706,7 +706,7 @@ async function viewClass(year) {
     const host = ss.querySelector('.scouts');
     d.graded_sources.forEach(s => host.appendChild(scoutCard(s, false)));
   } else {
-    ss.innerHTML = `<h2 class="section">Scout report cards</h2><div class="empty">No scout boards graded for ${year} yet — outcomes &amp; value are loaded and ready.</div>`;
+    ss.innerHTML = `<h2 class="section">Scout report cards</h2><div class="empty">${d.picks_loaded ? `No scout boards graded for ${year} yet — outcomes &amp; value are loaded and ready.` : `The ${year} draft hasn’t happened yet, so there’s nothing to grade against. <a href="#/consensus/${year}">See the ${year} consensus ranking</a>.`}</div>`;
   }
 
   const teamCols = [
@@ -946,11 +946,11 @@ async function viewPlayers() {
       ${pick('year', 'Class', 'All', years.map(y => [y, y]))}
       ${pick('pos', 'Position', 'All', [['F', 'Forwards'], ['D', 'Defensemen'], ['G', 'Goalies']])}
       ${pick('team', 'Drafted by', 'Any team', teams.map(t => [t, t]))}
-      ${pick('show', 'Show', 'Everyone', [['ranked', 'Ranked by a board'], ['drafted', 'Drafted'], ['nopick', 'No pick on file'], ['nhl', 'Played in the NHL']])}
+      ${pick('show', 'Show', 'Everyone', [['ranked', 'Ranked by a board'], ['drafted', 'Drafted'], ['nopick', 'Not drafted'], ['nhl', 'Played in the NHL']])}
       <button type="button" class="btn" id="pl-clear">Clear</button></div>
     <div class="toolbar"><span class="rank" id="pl-count" role="status"></span></div>
     <div id="pl-list"></div>
-    <p class="note">Average rank needs at least two public boards. “No pick on file” doesn’t always mean undrafted: our draft results are missing the last few picks of most classes. NHL games and result are measured at each class’s latest checkpoint, 2 to 10 years after the draft, so compare players within a class rather than across classes.</p>`;
+    <p class="note">Average rank needs at least two public boards. “Not drafted” means not picked that year; some players were taken in a later draft. NHL games and result are measured at each class’s latest checkpoint, 2 to 10 years after the draft, so compare players within a class rather than across classes.</p>`;
   const host = document.getElementById('pl-list');
   const cols = [
     { key: 'player', label: 'Player', rowHead: true, render: r => `<a href="#/player/${r.year}/${r.pid}">${esc(r.player)}</a>` },
@@ -959,7 +959,7 @@ async function viewPlayers() {
     { key: 'club', label: 'Team before draft', render: r => `<span class="plclub">${esc(r.club || '—')}</span>` },
     { key: 'rank', label: 'Avg rank', num: true, ascFirst: true, render: r => fmt(r.rank) },
     { key: 'boards', label: 'Boards', num: true },
-    { key: 'pick', label: 'Pick', num: true, ascFirst: true, render: r => r.pick ?? (drafted.has(r.year) ? '—' : '<span class="rank">Not yet</span>') },
+    { key: 'pick', label: 'Pick', num: true, ascFirst: true, render: r => r.pick ?? `<span class="rank">${drafted.has(r.year) ? 'Not drafted' : 'Not yet'}</span>` },
     { key: 'team', label: 'Drafted by', render: r => esc(r.team || '—') },
     { key: 'gp', label: 'NHL games', num: true },
     { key: 'result', label: 'NHL result', render: r => `<span class="tiercell">${r.result || '—'}</span>` },
