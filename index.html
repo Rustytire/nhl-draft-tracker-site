@@ -428,7 +428,7 @@
 </header>
 <main id="app" tabindex="-1"><div class="empty">Loading…</div></main>
 
-<script>window.__SNAPSHOT_URL__ = "data.json.gz?v=910d38d82259";</script>
+<script>window.__SNAPSHOT_URL__ = "data.json.gz?v=e363be5c97ec";</script>
 <script>
 const $ = (h) => { const t = document.createElement('template'); t.innerHTML = h.trim(); return t.content.firstChild; };
 const fmt = (n, d=1) => (n === null || n === undefined) ? '—' : Number(n).toFixed(d);
@@ -1605,7 +1605,8 @@ const ACCESS = { public:'Free', paywalled:'Paid', partial:'Partly free' };
 
 // Do teams beat the public list? Shared by Worth Reading and Teams so they always agree.
 const teamsVerdict = F => { const g = F.team_total/F.list_total - 1;
-  return F.swing ? 'As a group, it’s too close to call.' : Math.abs(g) < .05 ? (g > 0 ? 'As a group, barely.' : 'As a group, not quite.') : g > 0 ? 'As a group, yes.' : 'As a group, no.'; };
+  // Under 5% isn't a finding: adding 124 boards in Dec 2026 moved this gap from -5% to +4%.
+  return F.swing || Math.abs(g) < .05 ? 'As a group, it’s too close to call.' : g > 0 ? 'As a group, yes.' : 'As a group, no.'; };
 const swingNote = F => { const s = F.swing; if (!s) return '';
   return ` A single player can swing it: <a href="#/player/${s.yr}/${s.pid}">${mdName(s.player)}</a> was the best one left on the list at ${s.n} picks in ${s.yr}, and without him teams would be ${F.team_total < F.list_total ? 'ahead' : 'behind'} in total value.`; };
 
@@ -1644,7 +1645,7 @@ async function viewWorth() {
     ${bigHead('Are public draft boards worth reading?', true)}
     <p class="teamlead">${good ? '<b>Yes.</b> ' : ''}Take the average of the public boards, ignore every NHL team, and your top 31 players would have produced ${share(r1.share)} of the value the real first 31 picks did. ${later}</p>
     <div id="wq1" style="margin-top:16px"></div>
-    <p class="lead" style="margin-top:12px">Value is <b>Point Shares</b>, an estimate of a player's contribution to his team's standings points. The dot is the boards' value as a share of what the NHL's picks found; the bar is the 95% range. Covers ${d.n_boards} boards from the ${y0}–${y1} drafts, and the newest classes still have growing to do. Board slots spent on undrafted players count as zero.</p>
+    <p class="lead" style="margin-top:12px">Value is <b>Point Shares</b>, an estimate of a player's contribution to his team's standings points. The dot is the boards' value as a share of what the NHL's picks found; the bar is the 95% range. Covers ${d.n_boards} boards from the ${y0}–${y1} drafts, and the newest classes still have growing to do. Earlier classes are left out because we have only a few boards for each. Board slots spent on undrafted players count as zero.</p>
     ${bigHead('Which ones are most worth reading?')}
     <p class="teamlead">${which}</p><p class="teamlead" style="color:var(--ink-dim)">${chase}</p>
     <div class="toolbar" style="margin:16px 0 12px"><span class="fld"><label for="wsort">Sort by</label><select id="wsort"><option value="value">Finding good players</option><option value="draft">Predicting the draft</option></select></span>
@@ -1850,7 +1851,7 @@ async function viewTeams(year) {
     <div id="tlb"></div>
     <p class="lead" style="margin-top:12px">${byValue
       ? `Value is <b>Point Shares</b> (a player's estimated contribution to his team's standings points) compared with what that draft slot usually returns; the vertical line is the league average (${signed(data.field.value_field_mean)}), which sits below 0 because late picks return a little less than our curve expects. The dot is the team's average and the bar is its 95% range.${year ? '' : ` Color appears only when the whole bar clears the league average. Ranks pull small samples toward the average, so a team can sit just below one with a lower number.`} `
-      : ''}Consensus uses only picks ranked by at least two public boards. <a href="#/glossary">Glossary →</a></p>
+      : ''}Consensus uses only picks ranked by at least two public boards, in classes with at least 10 boards. <a href="#/glossary">Glossary →</a></p>
     <div id="quad"></div>`;
 
   const SORT = { rank:t=>t.value_rank==null?-1e9:-t.value_rank, total:t=>t.value_total??-1e9, best:t=>t.best_pick?t.best_pick.delta:-1e9,
