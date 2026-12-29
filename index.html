@@ -428,7 +428,7 @@
 </header>
 <main id="app" tabindex="-1"><div class="empty">Loading…</div></main>
 
-<script>window.__SNAPSHOT_URL__ = "data.json.gz?v=53fe8349dfa7";</script>
+<script>window.__SNAPSHOT_URL__ = "data.json.gz?v=409b199010ab";</script>
 <script>
 const $ = (h) => { const t = document.createElement('template'); t.innerHTML = h.trim(); return t.content.firstChild; };
 const fmt = (n, d=1) => (n === null || n === undefined) ? '—' : Number(n).toFixed(d);
@@ -782,11 +782,13 @@ async function viewBoard(sid, year) {
     return;
   }
   const cpLab = d.value_checkpoint_years ? `@${d.value_checkpoint_years}yr` : '';
+  const cls = ((await api('/api/classes')) || []).find(c => c.draft_year == year);
+  const noPick = cls && !cls.picks_loaded ? 'Not yet' : 'undrafted';   // a class with no picks hasn't been drafted
   const cols = [
     { key: 'rank', label: 'Their rank', num: true, render: r=>`<b>${r.rank}</b>` },
     { key: 'player', label: 'Player', rowHead: true, render: r=> r.pid != null ? `<a href="#/player/${year}/${r.pid}">${esc(cleanName(r.player))}</a>` : mdName(r.player) },
     { key: 'pos', label: 'Pos' },
-    { key: 'pick', label: 'Actual pick', num: true, render: r=> r.pick==null?'<span class="rank">undrafted</span>':`<span class="rank">#</span>${r.pick}` },
+    { key: 'pick', label: 'Actual pick', num: true, render: r=> r.pick==null?`<span class="rank">${noPick}</span>`:`<span class="rank">#</span>${r.pick}` },
     { key: 'vs_draft', label: 'vs draft', num: true, render: r=> r.vs_draft==null?'—':`<span class="chip ${r.vs_draft>0?'hit':(r.vs_draft<0?'miss':'met')}">${r.vs_draft>0?'+':''}${r.vs_draft}</span>` },
     { key: 'ps', label: `Point Shares ${cpLab}`, num: true, render: r=> r.ps==null?'—':`<b>${fmt(r.ps)}</b>` },
     { key: 'gp', label: 'GP', num: true, render: r=> r.gp ?? '—' },
