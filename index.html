@@ -428,7 +428,7 @@
 </header>
 <main id="app" tabindex="-1"><div class="empty">Loading…</div></main>
 
-<script>window.__SNAPSHOT_URL__ = "data.json.gz?v=409b199010ab";</script>
+<script>window.__SNAPSHOT_URL__ = "data.json.gz?v=910d38d82259";</script>
 <script>
 const $ = (h) => { const t = document.createElement('template'); t.innerHTML = h.trim(); return t.content.firstChild; };
 const fmt = (n, d=1) => (n === null || n === undefined) ? '—' : Number(n).toFixed(d);
@@ -1603,6 +1603,12 @@ const bigHead = (t, first) => `<h2 class="section" style="text-transform:none;le
 const share = v => Math.round(v*100) + '%';
 const ACCESS = { public:'Free', paywalled:'Paid', partial:'Partly free' };
 
+// Do teams beat the public list? Shared by Worth Reading and Teams so they always agree.
+const teamsVerdict = F => { const g = F.team_total/F.list_total - 1;
+  return F.swing ? 'As a group, it’s too close to call.' : Math.abs(g) < .05 ? (g > 0 ? 'As a group, barely.' : 'As a group, not quite.') : g > 0 ? 'As a group, yes.' : 'As a group, no.'; };
+const swingNote = F => { const s = F.swing; if (!s) return '';
+  return ` A single player can swing it: <a href="#/player/${s.yr}/${s.pid}">${mdName(s.player)}</a> was the best one left on the list at ${s.n} picks in ${s.yr}, and without him teams would be ${F.team_total < F.list_total ? 'ahead' : 'behind'} in total value.`; };
+
 // ---- VIEW: are public boards worth reading, and which? ----
 async function viewWorth() {
   const app = document.getElementById('app');
@@ -1647,7 +1653,7 @@ async function viewWorth() {
     <div id="wq2"></div>
     <p class="lead" style="margin-top:12px">The scale is value found compared with that year's average board, in percentage points, averaged over each board's top 31, 60 and 90 where it goes that deep. Color appears only when the whole range clears the average. Predicting the draft is the board's accuracy score above or below that year's average. Boards need ${B.min_classes} matured classes to be ranked; ${B.rows.length-ranked.length} have fewer.</p>
     ${bigHead('Do NHL teams beat the boards?')}
-    <p class="teamlead">Only just. Over the first ${d.teams.rounds} rounds, teams' own picks turned out better than the best player left on the public list ${F.better} times and worse ${F.worse} times. The rest were the same player or a tie. <a href="#/teams">See how each team did →</a></p>`;
+    <p class="teamlead">${teamsVerdict(F)} Over the first ${d.teams.rounds} rounds, teams' own picks turned out better than the best player left on the public list ${F.better} times and worse ${F.worse} times. The rest were the same player or a tie.${swingNote(F)} <a href="#/teams">See how each team did →</a></p>`;
 
   document.getElementById('wq1').appendChild(rangeRows(d.consensus.map(c => ({ name:`Top ${c.n}`, v:c.share, lo:c.lo, hi:c.hi,
       note:`Boards ahead in ${c.years_ahead} of ${c.n_years} classes` })),
@@ -1678,7 +1684,7 @@ function viewTeamsVsList(overview, w) {
   const ts = overview.teams.filter(t => W.teams[t.key]).map(t => ({ ...t, w:W.teams[t.key] })).sort((a,b) => a.w.rank-b.w.rank);
   const top = ts[0], sig = ts.filter(t => t.w.sig);
   const luck = Math.max(1, Math.round(ts.length*.05)), gain = F.team_total/F.list_total - 1;
-  const lead = `${Math.abs(gain) < .05 ? 'As a group, barely.' : gain > 0 ? 'As a group, yes.' : 'As a group, no.'} Over the first ${W.rounds} rounds, teams' own picks have been worth ${Math.abs(100*gain).toFixed(0)}% ${gain>=0?'more':'less'} than the best player left on the public list. The ${esc(top.name)} lead`
+  const lead = `${teamsVerdict(F)} Over the first ${W.rounds} rounds, teams' own picks have been worth ${Math.abs(100*gain).toFixed(0)}% ${gain>=0?'more':'less'} than the best player left on the public list.${swingNote(F)} The ${esc(top.name)} lead`
     + (top.w.best ? `, helped most by taking ${callText(top.w.best).replace(/ \S+$/, '')}` : '') + `. `
     + (sig.length ? `Only ${sig.length} of ${ts.length} teams ${sig.length>1?'have':'has'} a range that clears zero (${listNames(sig)}), and you'd expect about ${luck} by luck alone. ` : `No team is clearly ahead of the list or behind it. `)
     + (W.repeat != null && W.repeat < .3 ? `Teams that beat it in even years didn't tend to repeat it in odd ones, so nobody has shown an edge that lasts.` : '');
