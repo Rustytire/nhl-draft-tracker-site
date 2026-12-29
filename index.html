@@ -428,7 +428,7 @@
 </header>
 <main id="app" tabindex="-1"><div class="empty">Loading…</div></main>
 
-<script>window.__SNAPSHOT_URL__ = "data.json.gz?v=94502e436808";</script>
+<script>window.__SNAPSHOT_URL__ = "data.json.gz?v=9786a347fc40";</script>
 <script>
 const $ = (h) => { const t = document.createElement('template'); t.innerHTML = h.trim(); return t.content.firstChild; };
 const fmt = (n, d=1) => (n === null || n === undefined) ? '—' : Number(n).toFixed(d);
@@ -597,7 +597,7 @@ async function viewScouts() {
 
   const cols = [
     { key: '_r', label: '#', render: (r,i)=>`<span class="rank">${i+1}</span>` },
-    { key: 'source_name', label: 'Scout / source', rowHead: true, render: r=>`<a href="#/scout/${r.source_id}">${r.source_name}</a>` },
+    { key: 'source_name', label: 'Scout / source', rowHead: true, render: r=>`<a href="#/scout/${r.source_id}">${r.source_name}</a>${r.retired ? ' <span class="rank">Retired</span>' : ''}` },
     { key: 'source_type', label: 'Type', render: r=>`<span class="tiercell">${(r.source_type||'').replace(/_/g,' ')}</span>` },
     { key: 'n_classes', label: 'Classes', num: true },
     { key: 'draft_accuracy_skill', label: 'Draft Acumen · skill%', render: r=>`<div class="axiscell">${tierBadge(r.draft_accuracy_tier, r.draft_accuracy_tier_source, true)}<b>${skillPct(r.draft_accuracy_skill)}</b> <span class="rank" title="raw composite">${sr('raw score ')}${fmt(r.draft_accuracy_score)}</span></div>` },
@@ -615,7 +615,7 @@ async function viewScout(id) {
   const s = d.source;
   app.innerHTML = `<div class="crumbs"><a href="#/scouts">Scouts</a> › <b>${s.name}</b></div>
     <div class="detail-head"><div><h2 class="big">${s.name}</h2>
-      <div class="summary-line">${(s.type||'').replace(/_/g,' ')}${s.access?` · ${s.access}`:''}${s.url?` · <a href="${s.url}" target="_blank" rel="noopener">source ↗</a>`:''}</div></div></div>
+      <div class="summary-line">${(s.type||'').replace(/_/g,' ')}${s.access?` · ${s.access}`:''}${s.retired?` · Retired ${s.retired}, so no new boards`:''}${s.url?` · <a href="${s.url}" target="_blank" rel="noopener">source ↗</a>`:''}</div></div></div>
     <h2 class="section">Report card — ${d.boards.length} graded board${d.boards.length!==1?'s':''}</h2>
     <div class="scouts" id="boards"></div>`;
   const host = document.getElementById('boards');
@@ -1609,16 +1609,22 @@ async function viewWorth() {
   const y0 = d.years[0], y1 = d.years.slice(-1)[0], C = Object.fromEntries(d.consensus.map(c => [c.n, c]));
   const B = d.boards, ranked = B.rows.filter(r => r.ranked), F = d.teams.field;
   const r1 = C[31], deep = C[90], good = r1.share >= .9 && deep.share >= .9;
-  const clear = ranked.filter(r => r.edge.lo > 0), top = clear[0];
+  const clear = ranked.filter(r => r.edge.lo > 0), best = clear[0], top = clear.find(r => !r.retired),
+    next = ranked.find(r => !r.retired);
   const boardLink = r => `<a href="#/scout/${r.source_id}">${esc(r.name)}</a>`;
   const later = deep.hi < 1 ? `Later on, teams pull slightly ahead: the boards' top 90 found ${share(deep.share)}.` : `The boards' top 90 found ${share(deep.share)}.`;
 
+  const record = r => `beat the average board in ${r.years_above===r.n?`all ${r.n}`:`${r.years_above} of ${r.n}`} classes at finding good players`
+      + (r.draft_edge > 0 ? `, and in ${r.draft_years_above===r.draft_n?`all ${r.draft_n}`:`${r.draft_years_above} of ${r.draft_n}`} at predicting who goes where` : '');
   let which;
-  if (top) {
-    const survey = /McKenzie/.test(top.name) ? ` His list is built from a survey of NHL scouts, so it's the closest thing to reading the league's own board.` : '';
+  if (best && !top) {
+    which = `The one that clearly stood out is gone. ${boardLink(best)} ${record(best)}, but he retired in ${esc(best.retired)}. `
+      + `No board still publishing is clearly better than the rest at finding good players.`
+      + (next && next.edge.mean > 0 ? ` ${boardLink(next)} has the best average${next.access==='public' ? " and it's free" : ''}, but its results vary too much to be sure.` : '')
+      + ` The average of all the boards is the safer read.`;
+  } else if (top) {
     const ac = (ACCESS[top.access]||'').toLowerCase();
-    which = `${boardLink(top)}. ${ac==='free'?"It's free, and it":'It'} beat the average board in ${top.years_above===top.n?`all ${top.n}`:`${top.years_above} of ${top.n}`} classes at finding good players`
-      + (top.draft_edge > 0 ? `, and in ${top.draft_years_above===top.draft_n?`all ${top.draft_n}`:`${top.draft_years_above} of ${top.draft_n}`} at predicting who goes where` : '') + `.${survey} `
+    which = `${boardLink(top)}. ${ac==='free'?"It's free, and it":'It'} ${record(top)}. `
       + (clear.length === 1 ? `It's the only board we can clearly separate from the pack.${ranked[0] !== top ? ` ${boardLink(ranked[0])} averages slightly higher, but its results vary too much to be sure.` : ''}` : `Also clearly above the pack: ${clear.slice(1).map(boardLink).join(', ')}.`);
   } else which = `No single board is clearly better than the rest at finding good players.`;
   const rv = B.repeat_value, rd = B.repeat_draft;
@@ -1634,7 +1640,7 @@ async function viewWorth() {
     ${bigHead('Which ones are most worth reading?')}
     <p class="teamlead">${which}</p><p class="teamlead" style="color:var(--ink-dim)">${chase}</p>
     <div class="toolbar" style="margin:16px 0 12px"><span class="fld"><label for="wsort">Sort by</label><select id="wsort"><option value="value">Finding good players</option><option value="draft">Predicting the draft</option></select></span>
-      <span class="fld"><label for="wacc">Show</label><select id="wacc"><option value="">All boards</option><option value="public">Free only</option></select></span>
+      <span class="fld"><label for="wacc">Show</label><select id="wacc"><option value="">All boards</option><option value="active">Leave out retired</option><option value="public">Free, leave out retired</option></select></span>
       <span id="wcsv" style="margin-left:auto"></span></div>
     <div id="wq2"></div>
     <p class="lead" style="margin-top:12px">The scale is value found compared with that year's average board, in percentage points, averaged over each board's top 31, 60 and 90 where it goes that deep. Color appears only when the whole range clears the average. Predicting the draft is the board's accuracy score above or below that year's average. Boards need ${B.min_classes} matured classes to be ranked; ${B.rows.length-ranked.length} have fewer.</p>
@@ -1647,16 +1653,16 @@ async function viewWorth() {
   const sortEl = document.getElementById('wsort'), accEl = document.getElementById('wacc');
   const draw = () => {
     const byDraft = sortEl.value === 'draft';
-    const rows = ranked.filter(r => !accEl.value || r.access === accEl.value)
+    const rows = ranked.filter(r => !accEl.value || (!r.retired && (accEl.value === 'active' || r.access === accEl.value)))
       .sort((a,b) => byDraft ? (b.draft_edge ?? -99)-(a.draft_edge ?? -99) : a.rank-b.rank);
     document.getElementById('wq2').replaceChildren(rangeRows(rows.map((r,i) => ({ rank: byDraft ? i+1 : r.rank, name:esc(r.name), href:'#/scout/'+r.source_id,
         v:100*r.edge.mean, lo:100*r.edge.lo, hi:100*r.edge.hi,
-        note:`Above average ${r.years_above} of ${r.n} <span class="muted">· ${ACCESS[r.access]||''}</span>`, end:r.draft_edge==null?'—':signed(r.draft_edge,1) })),
+        note:`Above average ${r.years_above} of ${r.n} <span class="muted">· ${r.retired ? 'Retired' : ACCESS[r.access]||''}</span>`, end:r.draft_edge==null?'—':signed(r.draft_edge,1) })),
       { mid:0, min:-12, max:12, ticks:[-10,-5,0,5,10], tick:v=>(v>0?'+':'')+v, show:v=>signed(v,1), head:['#','Board','Value','Classes','Predicting the draft'] }));
   };
   sortEl.onchange = accEl.onchange = draw; draw();
   document.getElementById('wcsv').appendChild(csvButton('CSV', 'boards_worth_reading.csv', () => ({ rows:B.rows, columns:[
-    { label:'rank', get:r=>r.rank }, { label:'board', get:r=>r.name }, { label:'access', get:r=>r.access }, { label:'classes', get:r=>r.n },
+    { label:'rank', get:r=>r.rank }, { label:'board', get:r=>r.name }, { label:'access', get:r=>r.access }, { label:'retired', get:r=>r.retired||'' }, { label:'classes', get:r=>r.n },
     { label:'value_vs_average_board_pts', get:r=>+(100*r.edge.mean).toFixed(2) }, { label:'low', get:r=>r.edge.lo==null?null:+(100*r.edge.lo).toFixed(2) }, { label:'high', get:r=>r.edge.hi==null?null:+(100*r.edge.hi).toFixed(2) },
     { label:'classes_above_average', get:r=>r.years_above }, { label:'share_of_nhl_value_top31', get:r=>r.share31 }, { label:'share_of_nhl_value_top90', get:r=>r.share90 },
     { label:'draft_accuracy_vs_average', get:r=>r.draft_edge }, { label:'draft_classes_above_average', get:r=>r.draft_years_above }, { label:'draft_classes', get:r=>r.draft_n } ] })));
